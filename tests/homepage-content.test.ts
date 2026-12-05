@@ -28,10 +28,18 @@ function htmlText(value: string) {
 		.replaceAll("'", "&#39;");
 }
 
+// A capture group that must have matched; a missing one fails loudly.
+function group(match: RegExpMatchArray, index: number) {
+	const value = match[index];
+	if (value === undefined)
+		throw new Error(`No group ${index} in ${JSON.stringify(match[0])}`);
+	return value;
+}
+
 function yamlValues(path: string, key: string) {
 	const pattern = new RegExp(`^\\s*${key}:\\s*(?:"([^"]*)"|(.+))$`, "gm");
 	return Array.from(readFile(path).matchAll(pattern), (match) =>
-		(match[1] ?? match[2]).trim(),
+		(match[1] ?? group(match, 2)).trim(),
 	);
 }
 
@@ -41,8 +49,13 @@ function projectEntries() {
 		.map((file) => {
 			const source = readFile(`src/content/projects/${file}`);
 			const [, frontmatter, description] = source.split("---");
-			const value = (key: string) =>
-				frontmatter.match(new RegExp(`^${key}:\\s*(.+)$`, "m"))?.[1].trim();
+			if (frontmatter === undefined || description === undefined)
+				throw new Error(`${file} has no frontmatter`);
+			const value = (key: string) => {
+				const match = frontmatter.match(new RegExp(`^${key}:\\s*(.+)$`, "m"));
+				if (!match) throw new Error(`${file} has no ${key}`);
+				return group(match, 1).trim();
+			};
 
 			return {
 				description: description.trim(),
@@ -86,7 +99,7 @@ test("the built homepage keeps its public content available without JavaScript",
 	);
 	const stackItems = Array.from(
 		readFile("src/content/stack/stack.yaml").matchAll(/^ {4}- (.+)$/gm),
-		(match) => match[1],
+		(match) => group(match, 1),
 	);
 	expect(matchingTags(page, "div", "stack-row")).toHaveLength(7);
 	expect(stackCategories).toHaveLength(7);
@@ -98,13 +111,18 @@ test("the built homepage keeps its public content available without JavaScript",
 		page.matchAll(/<a\b(?=[^>]*\bstack-link\b)[^>]*>([\s\S]*?)<\/a>/g),
 	);
 	expect(stackLinks).toHaveLength(stackItems.length);
-	for (const [index, [link, contents]] of stackLinks.entries()) {
+	for (const [link] of stackLinks) {
 		expect(link).toMatch(/\bhref="https:\/\/[^"\s]+"/);
 		expect(link).not.toContain("target=");
-		expect(contents.trim().split("<")[0].trim()).toBe(
-			htmlText(stackItems[index]),
-		);
 	}
+	// Each link reads as its tool, in order: the text before the arrow.
+	expect(
+		stackLinks.map((match) =>
+			group(match, 1)
+				.replace(/<[\s\S]*/, "")
+				.trim(),
+		),
+	).toEqual(stackItems.map(htmlText));
 
 	const calendarDays = yamlValues("src/content/calendar/schedule.yaml", "day");
 	const calendarFocus = yamlValues(
@@ -125,7 +143,7 @@ test("the built homepage keeps its public content available without JavaScript",
 
 	const aboutCopy = page
 		.match(/<p\b[^>]*\babout-copy\b[^>]*>([\s\S]*?)<\/p>/)?.[1]
-		.replace(/<[^>]*>/g, "")
+		?.replace(/<[^>]*>/g, "")
 		.replace(/\s+/g, " ")
 		.trim();
 	expect(aboutCopy).toBe(
@@ -141,7 +159,10 @@ test("the built homepage keeps its public content available without JavaScript",
 		page.matchAll(/<ul\b([^>]*\bmusic-list\b[^>]*)>([\s\S]*?)<\/ul>/g),
 	);
 	expect(musicLists).toHaveLength(1);
-	const [[, musicListAttributes, musicListHtml]] = musicLists;
+	const [musicList] = musicLists;
+	if (!musicList) throw new Error("No music list");
+	const musicListAttributes = group(musicList, 1);
+	const musicListHtml = group(musicList, 2);
 	expect(musicListAttributes).not.toMatch(/\bhidden\b/);
 	const renderedMusicUrls = Array.from(
 		musicListHtml.matchAll(
@@ -149,7 +170,7 @@ test("the built homepage keeps its public content available without JavaScript",
 		),
 		(match) => match[1],
 	);
-	expect(renderedMusicUrls).toEqual(musicUrls);
+	expect(renderedMusicUrls).toEqual([...musicUrls]);
 	expect(musicListHtml).not.toContain("<button");
 	expect(page).not.toContain("data-music-");
 	expect(page).not.toMatch(/\b(?:menu|nav|row|section)-number\b/);
@@ -162,7 +183,7 @@ test("the built homepage keeps its public content available without JavaScript",
 	expect(page).not.toContain("explore-menu");
 	expect(page).not.toContain("circuit-mark");
 	const sectionUrls = Array.from(
-		navigation?.[1].matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>/g) ?? [],
+		navigation?.[1]?.matchAll(/<a\b[^>]*\bhref="([^"]+)"[^>]*>/g) ?? [],
 		(match) => match[1],
 	);
 	expect(sectionUrls).toEqual([

@@ -38,6 +38,11 @@ const stackLinks: Record<string, string> = {
 	PostgreSQL: "https://www.postgresql.org/",
 	Bitwarden: "https://bitwarden.com/",
 };
+const stackLink = (item: string) => {
+	const href = stackLinks[item];
+	if (!href) throw new Error(`stackLinks has no link for "${item}"`);
+	return href;
+};
 const calendarEntries = (await getCollection("calendar")).sort(
 	(a, b) => Number(a.id) - Number(b.id),
 );
@@ -184,7 +189,7 @@ const musicLinks = [
 						<dd>
 							<ul class="stack-tools">
 								{entry.data.items.map((item) => (
-									<li><ExternalLink href={stackLinks[item]} class="stack-link key">{item}</ExternalLink></li>
+									<li><ExternalLink href={stackLink(item)} class="stack-link key">{item}</ExternalLink></li>
 								))}
 							</ul>
 						</dd>

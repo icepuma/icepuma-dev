@@ -4,23 +4,23 @@
 	"version": "0.0.1",
 	"scripts": {
 		"dev": "astro dev",
-		"build": "biome lint --write && biome format --write && astro check && astro build",
+		"build": "biome lint --write && biome format --write && astro check && tsc -p tests && astro build",
 		"preview": "astro build && wrangler dev",
 		"deploy": "bun run build && wrangler deploy"
 	},
 	"dependencies": {
-		"@astrojs/check": "0.9.10",
-		"@astrojs/language-server": "^2.17.2",
-		"@astrojs/mdx": "8.0.3",
-		"@astrojs/sitemap": "3.7.4",
-		"@tailwindcss/vite": "^4.3.3",
-		"astro": "7.3.8",
-		"tailwindcss": "^4.3.3"
+		"@astrojs/check": "0.9.12",
+		"@astrojs/language-server": "^2.17.3",
+		"@astrojs/mdx": "8.1.6",
+		"@astrojs/sitemap": "3.7.7",
+		"@tailwindcss/vite": "^4.3.5",
+		"astro": "7.4.14",
+		"tailwindcss": "^4.3.5"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.5.15",
-		"@types/bun": "^1.4.3",
-		"wrangler": "4.151.0"
+		"@biomejs/biome": "2.6.10",
+		"@types/bun": "^1.4.5",
+		"wrangler": "4.171.0"
 	},
 	"trustedDependencies": [
 		"@biomejs/biome",
@@ -30,7 +30,7 @@
 		"workerd"
 	],
 	"engines": {
-		"node": "24.x"
+		"node": "26.x"
 	},
 	"private": true,
 	"peerDependencies": {

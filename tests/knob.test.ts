@@ -326,7 +326,7 @@ test("comes back from an end stop as soon as the hand does", () => {
 		[190, 150],
 		[150, 190],
 		[110, 150],
-	])
+	] as const)
 		fixture.pointer("pointermove", x, y);
 	const pinned = Number.parseFloat(fixture.styles.get("--knob-angle") ?? "");
 	expect(pinned).toBeGreaterThan(60);
