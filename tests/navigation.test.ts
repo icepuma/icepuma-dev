@@ -66,7 +66,16 @@ function createFixture(reducedMotion = false) {
 	const frames = new Map<number, (time: number) => void>();
 	const historyCalls: Array<[unknown, string, string]> = [];
 	const scrollCalls: Array<Record<string, unknown>> = [];
-	const window = Object.assign(new EventTarget(), {
+	// Getters on a class survive Object.assign, so they stay live.
+	class FakeWindow extends EventTarget {
+		get innerHeight() {
+			return viewportHeight;
+		}
+		get scrollY() {
+			return scrollY;
+		}
+	}
+	const window = Object.assign(new FakeWindow(), {
 		history: {
 			replaceState: (...args: [unknown, string, string]) =>
 				historyCalls.push(args),
@@ -82,10 +91,6 @@ function createFixture(reducedMotion = false) {
 			frames.delete(id);
 		},
 		scrollTo: (options: Record<string, unknown>) => scrollCalls.push(options),
-	});
-	Object.defineProperties(window, {
-		innerHeight: { get: () => viewportHeight },
-		scrollY: { get: () => scrollY },
 	});
 	const documentElementAttributes = new Map<string, string>();
 	const document = {
@@ -312,8 +317,8 @@ test("selects the last section above the sticky header marker", () => {
 	expect(
 		fixture.navLinks.map(({ element }) => element.getAttribute("aria-current")),
 	).toEqual([null, "location", null, null, null, null]);
-	expect(fixture.sections.about.getAttribute("data-current")).toBe("");
-	expect(fixture.sections.projects.getAttribute("data-current")).toBeNull();
+	expect(fixture.sections.about?.getAttribute("data-current")).toBe("");
+	expect(fixture.sections.projects?.getAttribute("data-current")).toBeNull();
 });
 
 test("updates after resize without rewriting the URL", () => {
@@ -359,6 +364,6 @@ test("selects Social at the real document end", () => {
 	expect(
 		fixture.navLinks.map(({ element }) => element.getAttribute("aria-current")),
 	).toEqual([null, null, null, null, null, "location"]);
-	expect(fixture.sections.social.getAttribute("data-current")).toBe("");
-	expect(fixture.sections.projects.getAttribute("data-current")).toBeNull();
+	expect(fixture.sections.social?.getAttribute("data-current")).toBe("");
+	expect(fixture.sections.projects?.getAttribute("data-current")).toBeNull();
 });

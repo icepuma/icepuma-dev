@@ -59,7 +59,9 @@ export function initSectionNavigation() {
 		const atEnd =
 			documentHeight > window.innerHeight &&
 			window.scrollY + window.innerHeight >= documentHeight;
-		let next = atEnd ? sections[sections.length - 1].link : sections[0].link;
+		const edge = atEnd ? sections.at(-1) : sections[0];
+		if (!edge) return;
+		let next = edge.link;
 
 		if (!atEnd) {
 			for (const item of sections) {

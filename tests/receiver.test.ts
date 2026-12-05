@@ -246,7 +246,12 @@ test("marks Berlin's today on the calendar, the scale, and the readout", () => {
 		"",
 	]);
 	// Read aloud as "Today: Rawkode Academy", apart from the calendar's link.
-	const [prefix, label, arrow] = (link?.children ?? []) as FakeElement[];
+	// The arrow is a cloneNode() copy, not an element.
+	const [prefix, label, arrow] = (link?.children ?? []) as [
+		FakeElement?,
+		FakeElement?,
+		unknown?,
+	];
 	expect(prefix?.textContent).toBe("Today: ");
 	expect(label?.textContent).toBe("Rawkode Academy");
 	expect(arrow).toEqual({ cloneOf: "svg" });
