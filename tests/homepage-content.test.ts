@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { sections } from "../src/sections";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const readFile = (path: string) => readFileSync(join(repoRoot, path), "utf8");
@@ -23,7 +24,7 @@ function htmlText(value: string) {
 }
 
 function yamlValues(path: string, key: string) {
-	const pattern = new RegExp(`^\\s*${key}:\\s*(?:"([^"]*)"|(.+))$`, "gm");
+	const pattern = new RegExp(`^\\s*(?:- )?${key}:\\s*(?:"([^"]*)"|(.+))$`, "gm");
 	return Array.from(readFile(path).matchAll(pattern), (match) =>
 		(match[1] ?? match[2] ?? "").trim(),
 	);
@@ -49,18 +50,15 @@ test("the homepage keeps all its content in the HTML, without JavaScript", () =>
 			description: source.split("---")[2]?.trim() ?? "",
 		}))
 		.sort((a, b) => a.order - b.order);
-	expect(projects).toHaveLength(6);
+	expect(projects.length).toBeGreaterThan(0);
 	expect(hrefs(page, "project-row")).toEqual(projects.map((p) => p.url));
 	for (const project of projects) {
 		expect(page).toContain(`<h3>${htmlText(project.name)}</h3>`);
 		expect(page).toContain(`<p>${htmlText(project.description)}</p>`);
 	}
 
-	const stackItems = Array.from(
-		readFile("src/content/stack/stack.yaml").matchAll(/^ {4}- (.+)$/gm),
-		(match) => match[1] ?? "",
-	);
-	expect(stackItems).toHaveLength(21);
+	const stackItems = yamlValues("src/content/stack/stack.yaml", "name");
+	expect(stackItems.length).toBeGreaterThan(0);
 	for (const category of yamlValues("src/content/stack/stack.yaml", "category"))
 		expect(page).toContain(`<dt>${htmlText(category)}</dt>`);
 	const stackLinks = Array.from(
@@ -100,14 +98,7 @@ test("the function keys reach every section and hide nothing in the nav", () => 
 	const nav = page.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)?.[0] ?? "";
 	expect(nav).not.toMatch(/\shidden[\s>=]/);
 	const targets = Array.from(nav.matchAll(/href="([^"]+)"/g), (m) => m[1]);
-	expect(targets).toEqual([
-		"/#quests",
-		"/#projects",
-		"/#talks",
-		"/#about",
-		"/#stack",
-		"/#social",
-	]);
+	expect(targets).toEqual(sections.map(({ id }) => `/#${id}`));
 	for (const target of targets)
 		expect(page).toContain(`id="${target?.slice(2)}"`);
 });

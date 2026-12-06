@@ -6,8 +6,8 @@ The personal site of Stefan Ruzitschka (Principal Software Engineer, Dataciders 
 
 ### Components
 - `src/components/Scene.astro` - The stage: room, per-phase views, LEDs, beacon, monitor canvas, Hedi sprites, hotspots
-- `src/components/Window.astro` - A section drawn as a window (title bar, Japanese sub-label, body)
-- `src/components/Nav.astro` - Function-key bar; the key for the section on screen lights
+- `src/components/Window.astro` - A section drawn as a window; title, label and intro come from `src/sections.ts`
+- `src/components/Nav.astro` - Function-key bar, one key per entry in `src/sections.ts`
 - `src/components/SiteHeader.astro` - Skip link, brand, and a slot for the clock or counter
 
 ### Layouts and pages
@@ -16,6 +16,7 @@ The personal site of Stefan Ruzitschka (Principal Software Engineer, Dataciders 
 - `src/pages/404.astro` - "Bad end"; also a secret
 
 ### Utilities
+- `src/sections.ts` - The homepage sections in order (id, title, Japanese label, intro)
 - `src/utils/scene.ts` - Wires the scene: clock, phases, dialogue, pause, hotspots, eggs, counter
 - `src/utils/monitor.ts` - Monitor programs as pure frames, and the canvas player
 - `src/utils/secrets.ts` - The secrets, storage, the key-sequence detector, Morse timings (pure)
@@ -24,10 +25,10 @@ The personal site of Stefan Ruzitschka (Principal Software Engineer, Dataciders 
 - `src/utils/nav.ts` - Scroll-spy for the function keys
 
 ### Data and art
-- `src/content/projects/*.md` - Six projects (name, url, order)
-- `src/content/talks/talks.yaml` - Talks
-- `src/content/stack/stack.yaml` - Seven categories, 21 tools
-- `src/content/socials/links.yaml` - Four social links
+- `src/content/projects/*.md` - Projects (name, url, order; body is the description)
+- `src/content/talks/talks.yaml` - Talks, videos, courses, streams (kind, event, optional place and cta)
+- `src/content/stack/stack.yaml` - Stack categories; each tool has a name and url
+- `src/content/socials/links.yaml` - Social links
 - `public/scene/` - room.png (panes cut out), view-{night,dusk,day}.png, hedi-{sleep,awake,sit}.png
 - `public/og.png` - Social card, the night scene at 2x
 

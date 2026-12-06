@@ -1,17 +1,19 @@
 ---
 import { css } from "styled-system/css";
+import { type SectionId, sections } from "@/sections";
 import { dot, jp, panel } from "@/styles/shared";
 
 // A section drawn as a PC-98 window: title bar with a Japanese sub-label and
-// the three boxes, then the body.
+// the three boxes, then the body. Title, label and intro come from sections.ts.
 interface Props {
-	id: string;
-	title: string;
-	jp: string;
-	intro?: string;
+	id: SectionId;
 }
 
-const { id, title, jp: label, intro } = Astro.props;
+const { id } = Astro.props;
+const section = sections.find((s) => s.id === id);
+if (!section) throw new Error(`sections.ts has no section "${id}"`);
+const { title, jp: label } = section;
+const intro = "intro" in section ? section.intro : undefined;
 ---
 
 <section
