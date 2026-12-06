@@ -1,48 +1,69 @@
 - id: 1
   category: Languages
   items:
-    - Rust
-    - TypeScript
-    - Kotlin
-    - Java
-    - Go
+    - name: Rust
+      url: https://rust-lang.org/
+    - name: TypeScript
+      url: https://www.typescriptlang.org/
+    - name: Kotlin
+      url: https://kotlinlang.org/
+    - name: Java
+      url: https://dev.java/
+    - name: Go
+      url: https://go.dev/
 
 - id: 2
   category: Frameworks
   items:
-    - Astro
-    - Ktor
+    - name: Astro
+      url: https://astro.build/
+    - name: Ktor
+      url: https://ktor.io/
 
 - id: 3
   category: Editor
   items:
-    - Zed
+    - name: Zed
+      url: https://zed.dev/
 
 - id: 4
   category: Terminal
   items:
-    - Nanite
-    - McFly
-    - ripgrep
-    - fd
-    - cuenv
+    - name: Nanite
+      url: https://github.com/icepuma/nanite
+    - name: McFly
+      url: https://github.com/cantino/mcfly
+    - name: ripgrep
+      url: https://github.com/BurntSushi/ripgrep
+    - name: fd
+      url: https://github.com/sharkdp/fd
+    - name: cuenv
+      url: https://cuenv.dev/
 
 - id: 5
   category: AI
   items:
-    - Claude Code
-    - Codex
+    - name: Claude Code
+      url: https://claude.com/product/claude-code
+    - name: Codex
+      url: https://openai.com/codex/
 
 - id: 6
   category: Cloud & Infra
   items:
-    - Cloudflare Workers
-    - Kubernetes
-    - OpenTofu
-    - AWS
+    - name: Cloudflare Workers
+      url: https://developers.cloudflare.com/workers/
+    - name: Kubernetes
+      url: https://kubernetes.io/
+    - name: OpenTofu
+      url: https://opentofu.org/
+    - name: AWS
+      url: https://aws.amazon.com/
 
 - id: 7
   category: Data & Security
   items:
-    - PostgreSQL
-    - Bitwarden
+    - name: PostgreSQL
+      url: https://www.postgresql.org/
+    - name: Bitwarden
+      url: https://bitwarden.com/

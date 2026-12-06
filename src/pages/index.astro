@@ -17,35 +17,6 @@ const destination = (href: string) => {
 const stackEntries = (await getCollection("stack")).sort(
 	(a, b) => Number(a.id) - Number(b.id),
 );
-const stackLinks: Record<string, string> = {
-	Rust: "https://rust-lang.org/",
-	TypeScript: "https://www.typescriptlang.org/",
-	Kotlin: "https://kotlinlang.org/",
-	Java: "https://dev.java/",
-	Go: "https://go.dev/",
-	Astro: "https://astro.build/",
-	Ktor: "https://ktor.io/",
-	Zed: "https://zed.dev/",
-	Nanite: "https://github.com/icepuma/nanite",
-	McFly: "https://github.com/cantino/mcfly",
-	ripgrep: "https://github.com/BurntSushi/ripgrep",
-	fd: "https://github.com/sharkdp/fd",
-	cuenv: "https://cuenv.dev/",
-	"Claude Code": "https://claude.com/product/claude-code",
-	Codex: "https://openai.com/codex/",
-	"Cloudflare Workers": "https://developers.cloudflare.com/workers/",
-	Kubernetes: "https://kubernetes.io/",
-	OpenTofu: "https://opentofu.org/",
-	AWS: "https://aws.amazon.com/",
-	PostgreSQL: "https://www.postgresql.org/",
-	Bitwarden: "https://bitwarden.com/",
-};
-const stackLink = (item: string) => {
-	const href = stackLinks[item];
-	if (!href) throw new Error(`stackLinks has no link for "${item}"`);
-	return href;
-};
-
 const projects = await Promise.all(
 	(await getCollection("projects"))
 		.sort((a, b) => a.data.order - b.data.order)
@@ -100,6 +71,15 @@ const topics = [
 	"Agent security",
 	"Workshops",
 ];
+const ctaByKind = {
+	talk: "Speaker page",
+	workshop: "Event page",
+	video: "Watch",
+	stream: "Watch",
+	course: "Open course",
+	podcast: "Listen",
+	article: "Read",
+} as const;
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
 	day: "numeric",
 	month: "short",
@@ -194,7 +174,7 @@ const tag = css({ textStyle: "dot", color: "faint" });
 				</div>
 			</div>
 
-			<Window id="quests" title="Quests" jp="依頼" intro="You might need me if:">
+			<Window id="quests">
 				<ol class:list={[bare, css({ display: "grid", gap: "4" })]}>
 					{quests.map(({ problem, answer }) => (
 						<li class={cx(card(), css({ display: "grid", rowGap: "2", columnGap: "8", md: { gridTemplateColumns: "minmax(0, 2fr) minmax(0, 3fr)", alignItems: "baseline" }, "& h3": { position: "relative", margin: "0", paddingLeft: "1.25rem", fontSize: "1.125rem", lineHeight: "1.4", _before: { content: '"!"', position: "absolute", left: "0", fontFamily: "dot", color: "amber" } } }))}>
@@ -209,7 +189,7 @@ const tag = css({ textStyle: "dot", color: "faint" });
 				</p>
 			</Window>
 
-			<Window id="projects" title="Projects" jp="作品" intro="Things I build and maintain.">
+			<Window id="projects">
 				<ol class:list={[bare, css({ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))", gap: "4" })]}>
 					{projects.map(({ data, Content }, index) => (
 						<li>
@@ -241,19 +221,20 @@ const tag = css({ textStyle: "dot", color: "faint" });
 				</ol>
 			</Window>
 
-			<Window id="talks" title="Talks" jp="講演" intro="Talks I've given.">
+			<Window id="talks">
 				<ul class:list={[bare, css({ display: "grid", gap: "4" })]}>
 					{talks.map(({ data }) => (
 						<li>
 							<a class={cx(card({ interactive: true }), css({ display: "grid", rowGap: "4", columnGap: "8", padding: "6", md: { gridTemplateColumns: "minmax(0, 12rem) 1fr" } }))} href={data.url} target="_blank" rel="noopener">
 								<p class={css({ margin: "0", textStyle: "dot", color: "cyan" })}>
+									<span class={css({ display: "inline-block", color: "amber", _firstLetter: { textTransform: "uppercase" } })}>{data.kind}</span><br />
 									<time datetime={data.date.toISOString().slice(0, 10)}>{dateFormat.format(data.date)}</time><br />
-									{data.event}<br />{data.place}
+									{data.event}{data.place && <><br />{data.place}</>}
 								</p>
 								<div>
 									<h3 class={css({ mt: "0", mx: "0", mb: "2", fontSize: "1.5rem", lineHeight: "1.3" })}>{data.title}</h3>
 									<p class={cx(muted, css({ margin: "0" }))}>{data.abstract}</p>
-									<span class={css({ display: "inline-block", marginTop: "3", color: "link" })}>Speaker page →</span>
+									<span class={css({ display: "inline-block", marginTop: "3", color: "link" })}>{data.cta ?? ctaByKind[data.kind]} →</span>
 								</div>
 							</a>
 						</li>
@@ -261,7 +242,7 @@ const tag = css({ textStyle: "dot", color: "faint" });
 				</ul>
 			</Window>
 
-			<Window id="about" title="About" jp="人物">
+			<Window id="about">
 				<div class={css({ display: "grid", gap: "8", alignItems: "start", md: { gridTemplateColumns: "minmax(0, 1fr) minmax(0, 18rem)" } })}>
 					<p class={css({ margin: "0", fontSize: "1.375rem", lineHeight: "1.5", maxWidth: "46ch" })}>
 						I've shipped software since 2007: high-reliability systems, internal
@@ -271,13 +252,14 @@ const tag = css({ textStyle: "dot", color: "faint" });
 					<dl class={cx(card(), css({ margin: "0", display: "grid", gridTemplateColumns: "auto 1fr", rowGap: "1", columnGap: "4", fontSize: "1rem", "& dt": { textStyle: "dot", color: "faint" }, "& dd": { margin: "0" } }))}>
 						<dt>Class</dt><dd>Principal Software Engineer</dd>
 						<dt>Guild</dt><dd>Dataciders SE</dd>
+						<dt>Quests</dt><dd>Building <a class={css({ color: "link" })} href="https://github.com/intar-dev" target="_blank" rel="noopener">intar</a>; creating content for <a class={css({ color: "link" })} href="https://rawkode.academy" target="_blank" rel="noopener">Rawkode Academy</a></dd>
 						<dt>Base</dt><dd>Berlin-Spandau</dd>
 						<dt>Party</dt><dd>Hedi, black Labrador, Chief Morale Officer</dd>
 					</dl>
 				</div>
 			</Window>
 
-			<Window id="stack" title="Stack" jp="道具" intro="What I work with.">
+			<Window id="stack">
 				<dl class={css({ margin: "0", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))", rowGap: "5", columnGap: "8", "& dt": { textStyle: "dot", color: "cyan" }, "& dd": { mt: "1", mx: "0", mb: "0" } })}>
 					{stackEntries.map((entry) => (
 						<div>
@@ -285,7 +267,7 @@ const tag = css({ textStyle: "dot", color: "faint" });
 							<dd>
 								<ul class:list={[bare, css({ display: "flex", flexWrap: "wrap", rowGap: "1", columnGap: "4" })]}>
 									{entry.data.items.map((item) => (
-										<li><a class:list={["stack-link", css({ color: "text", textDecoration: "none", _hover: { color: "link", textDecoration: "underline" } })]} href={stackLink(item)} target="_blank" rel="noopener">{item}</a></li>
+										<li><a class:list={["stack-link", css({ color: "text", textDecoration: "none", _hover: { color: "link", textDecoration: "underline" } })]} href={item.url} target="_blank" rel="noopener">{item.name}</a></li>
 									))}
 								</ul>
 							</dd>
@@ -294,7 +276,7 @@ const tag = css({ textStyle: "dot", color: "faint" });
 				</dl>
 			</Window>
 
-			<Window id="social" title="Social" jp="連絡" intro="Where to find me.">
+			<Window id="social">
 				<ul class:list={[bare, css({ display: "flex", flexWrap: "wrap", gap: "3" })]}>
 					{socials.map(({ data }) => (
 						<li>

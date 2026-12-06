@@ -1,17 +1,10 @@
 ---
 import { css } from "styled-system/css";
+import { sections } from "@/sections";
 import { column, dot } from "@/styles/shared";
 
 // The function-key bar along the bottom, as on a PC-98 keyboard. The key for
 // the section on screen lights up.
-const keys = [
-	["quests", "Quests", "依頼"],
-	["projects", "Projects", "作品"],
-	["talks", "Talks", "講演"],
-	["about", "About", "人物"],
-	["stack", "Stack", "道具"],
-	["social", "Social", "連絡"],
-] as const;
 
 const fkey = css({
 	flex: "1 0 auto",
@@ -65,7 +58,7 @@ const fkey = css({
 		]}
 	>
 		<nav class={css({ display: "contents" })} aria-label="Sections" data-fkeys>
-			{keys.map(([id, label, jp], index) => (
+			{sections.map(({ id, title: label, jp }, index) => (
 				<a class:list={[fkey, dot]} href={`/#${id}`} data-fkey={id}>
 					<span class={css({ color: "amber", display: "none", sm: { display: "inline" } })} aria-hidden="true">f·{index + 1}</span>
 					<span>{label}</span>

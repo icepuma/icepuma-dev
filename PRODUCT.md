@@ -12,7 +12,7 @@ The personal site of Stefan Ruzitschka, Principal Software Engineer at Datacider
 
 ## Capabilities and Constraints
 
-A static Astro site with two pages: the homepage and the 404 page. Content comes from collections: six projects, talks, seven stack categories with 21 tools, and four social links. All content is in the HTML without JavaScript; the scene and its secrets are enhancements.
+A static Astro site with two pages: the homepage and the 404 page. Content comes from collections: projects, talks and other content (videos, courses, streams), stack categories, and social links. All content is in the HTML without JavaScript; the scene and its secrets are enhancements.
 
 ## Brand Commitments
 
