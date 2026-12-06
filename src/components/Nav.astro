@@ -1,9 +1,77 @@
 ---
-const sections = ["Projects", "About", "Stack", "Calendar", "Music", "Social"];
+import { css } from "styled-system/css";
+import { column, dot } from "@/styles/shared";
+
+// The function-key bar along the bottom, as on a PC-98 keyboard. The key for
+// the section on screen lights up.
+const keys = [
+	["quests", "Quests", "依頼"],
+	["projects", "Projects", "作品"],
+	["talks", "Talks", "講演"],
+	["about", "About", "人物"],
+	["stack", "Stack", "道具"],
+	["social", "Social", "連絡"],
+] as const;
+
+const fkey = css({
+	flex: "1 0 auto",
+	display: "flex",
+	alignItems: "center",
+	justifyContent: "center",
+	gap: "2",
+	minWidth: "44px",
+	paddingInline: "3",
+	bg: "panelRaised",
+	color: "text",
+	textDecoration: "none",
+	scrollSnapAlign: "start",
+	boxShadow: "inset 0 0 0 2px {colors.rule}",
+	_hover: { boxShadow: "inset 0 0 0 2px {colors.amber}", color: "text" },
+	_focusVisible: { outlineOffset: "-5px" },
+	"&[aria-current]": {
+		bg: "ground",
+		color: "amber",
+		boxShadow: "inset 0 0 0 2px {colors.amber}",
+	},
+});
 ---
 
-<nav class="section-nav" aria-label="Sections">
-	{sections.map((section) => (
-		<a class="nav-link control" href={`#${section.toLowerCase()}`}>{section}</a>
-	))}
-</nav>
+<div
+	class={css({
+		position: "fixed",
+		insetInline: "0",
+		bottom: "0",
+		zIndex: "10",
+		bg: "panel",
+		borderTop: "2px solid {colors.ruleBright}",
+		paddingBottom: "env(safe-area-inset-bottom)",
+	})}
+>
+	<div
+		class:list={[
+			column,
+			css({
+				display: "flex",
+				alignItems: "stretch",
+				gap: "4px",
+				height: "var(--fkeys)",
+				paddingBlock: "6px",
+				overflowX: "auto",
+				scrollbarWidth: "none",
+				scrollSnapType: "x proximity",
+				// On a phone the keys scroll sideways; the fade says there is more.
+				maskImage: { base: "linear-gradient(to right, black 88%, transparent)", sm: "none" },
+			}),
+		]}
+	>
+		<nav class={css({ display: "contents" })} aria-label="Sections" data-fkeys>
+			{keys.map(([id, label, jp], index) => (
+				<a class:list={[fkey, dot]} href={`/#${id}`} data-fkey={id}>
+					<span class={css({ color: "amber", display: "none", sm: { display: "inline" } })} aria-hidden="true">f·{index + 1}</span>
+					<span>{label}</span>
+					<span class={css({ color: "faint", display: "none", xl: { display: "inline" } })} lang="ja" aria-hidden="true">{jp}</span>
+				</a>
+			))}
+		</nav>
+	</div>
+</div>

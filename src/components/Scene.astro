@@ -1,0 +1,193 @@
+---
+import { css, cx } from "styled-system/css";
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from "@/utils/monitor";
+import { STAGE_HEIGHT, STAGE_WIDTH } from "@/utils/stage";
+import { srOnly } from "@/styles/shared";
+
+// Everything below is placed in art pixels on the 418 by 187 stage, which is
+// scaled as one piece. The room is drawn with its window panes cut out; the
+// view of Eiswerder across the Havel sits behind them, one per time of day.
+const screen = { x: 111, y: 90 };
+const hedi = { x: 208, y: 113, w: 80, h: 64 };
+const beacon = { x: 354, y: 92 };
+// The status lamps on the rack, two art pixels square.
+const leds = [
+	[165, 69, "green", 0],
+	[168, 69, "green", 1],
+	[147, 77, "amber", 2],
+	[150, 77, "amber", 5],
+	[165, 77, "cyan", 3],
+	[168, 77, "cyan", 7],
+	[165, 86, "green", 4],
+	[168, 86, "amber", 6],
+	[147, 107, "amber", 8],
+	[150, 107, "green", 9],
+] as const;
+const phases = ["night", "dusk", "day"] as const;
+
+const frame = css({
+	position: "relative",
+	overflow: "hidden",
+	width: "var(--stage-width, 100%)",
+	maxWidth: "100%",
+	height: "calc(187px * var(--k))",
+	marginInline: "auto",
+	bg: "glass",
+	boxShadow: "window",
+});
+
+// The stage carries the state as data attributes; the layers below read them.
+const stage = css({
+	position: "absolute",
+	top: "0",
+	left: "var(--stage-offset, min(0px, calc(50% - 230px * var(--k))))",
+	width: "var(--w)",
+	height: "var(--h)",
+	transform: "scale(var(--k))",
+	transformOrigin: "0 0",
+	imageRendering: "pixelated",
+	"& img, & canvas": { display: "block", imageRendering: "pixelated", maxWidth: "none" },
+	// Views and poses stay hidden until the stage picks one.
+	"& [data-view], & [data-pose]": { display: "none" },
+	"&[data-phase=night] [data-view=night], &[data-phase=deep] [data-view=night], &[data-phase=dusk] [data-view=dusk], &[data-phase=day] [data-view=day]":
+		{ display: "block" },
+	"&[data-hedi=sleep] [data-pose=sleep], &[data-hedi=awake] [data-pose=awake], &[data-hedi=sit] [data-pose=sit]":
+		{ display: "block" },
+	"&[data-hedi=sit] [data-pose=sit]": { animation: "hop 0.5s steps(1, end) 2" },
+	"&[data-hedi=sleep] [data-snore]": { display: "block" },
+	"&[data-phase=deep] [data-shade]": { display: "block" },
+	"&[data-incident] [data-led]": {
+		bg: "red",
+		animation: "led 0.24s steps(1, end) infinite",
+	},
+	"&[data-morse] [data-beacon]": { animation: "none", opacity: "0" },
+	"&[data-morse] [data-beacon][data-on]": {
+		opacity: "1",
+		boxShadow: "0 0 0 1px rgb(255 85 102 / 0.45)",
+	},
+});
+
+const layer = css({ position: "absolute", top: "0", left: "0" });
+const view = css({ left: "184px" });
+
+// Rack lamps blink at their own rates, on whole steps, like real LEDs.
+const led = css({
+	position: "absolute",
+	width: "2px",
+	height: "2px",
+	animation: "led calc(1.3s + var(--d) * 0.37s) steps(1, end) infinite",
+	animationDelay: "calc(var(--d) * -0.61s)",
+	_paused: { animationPlayState: "paused" },
+});
+const ledColor = {
+	green: css({ bg: "green" }),
+	amber: css({ bg: "amber" }),
+	cyan: css({ bg: "cyan" }),
+};
+
+// The marker in the river: a slow red flash, or Morse when asked.
+const beaconStyle = css({
+	position: "absolute",
+	width: "2px",
+	height: "2px",
+	bg: "red",
+	animation: "beacon 2.6s steps(1, end) infinite",
+	_paused: { animationPlayState: "paused" },
+});
+
+const pose = css({ position: "absolute", inset: "0", _paused: { animationPlayState: "paused" } });
+
+const snore = css({
+	position: "absolute",
+	left: "14px",
+	top: "33px",
+	fill: "muted",
+	display: "none",
+	animation: "snore 3.2s steps(8, end) infinite",
+	_paused: { animationPlayState: "paused" },
+});
+
+// Three in the morning: the room falls dark except for the monitor's glow,
+// in hard bands rather than a smooth gradient.
+const shade = css({
+	position: "absolute",
+	inset: "0",
+	display: "none",
+	pointerEvents: "none",
+	background:
+		"radial-gradient(circle at 125px 103px, transparent 0 20px, rgb(6 6 22 / 0.45) 20px 34px, rgb(6 6 22 / 0.7) 34px 58px, rgb(6 6 22 / 0.86) 58px)",
+});
+
+// Invisible buttons over the things that answer. No outline on hover; the
+// keyboard focus ring stays.
+const hotspot = css({
+	position: "absolute",
+	padding: "0",
+	border: "0",
+	bg: "transparent",
+	cursor: "pointer",
+	_focusVisible: {
+		outline: "calc(3px / var(--k)) solid {colors.focus}",
+		outlineOffset: "calc(1px / var(--k))",
+	},
+});
+---
+
+<div class={frame} data-stage-frame>
+	<div
+		class={stage}
+		data-stage
+		data-phase="night"
+		data-hedi="sleep"
+		style={`--w: ${STAGE_WIDTH}px; --h: ${STAGE_HEIGHT}px`}
+	>
+		{phases.map((phase) => (
+			<img
+				class={cx(layer, view)}
+				data-view={phase}
+				src={`/scene/view-${phase}.png`}
+				alt=""
+				width="219"
+				height="117"
+				decoding="async"
+			/>
+		))}
+		<img class={layer} src="/scene/room.png" alt="" width={STAGE_WIDTH} height={STAGE_HEIGHT} decoding="async" />
+		<span class={beaconStyle} data-beacon style={`left: ${beacon.x}px; top: ${beacon.y}px`}></span>
+		{leds.map(([x, y, color, delay]) => (
+			<span class={cx(led, ledColor[color])} data-led style={`left: ${x}px; top: ${y}px; --d: ${delay}`}></span>
+		))}
+		<canvas
+			class={css({ position: "absolute", width: "28px", height: "26px" })}
+			data-screen
+			width={SCREEN_WIDTH}
+			height={SCREEN_HEIGHT}
+			style={`left: ${screen.x}px; top: ${screen.y}px`}
+		></canvas>
+		<div class={css({ position: "absolute" })} style={`left: ${hedi.x}px; top: ${hedi.y}px; width: ${hedi.w}px; height: ${hedi.h}px`}>
+			<img class={pose} data-pose="sleep" src="/scene/hedi-sleep.png" alt="" width={hedi.w} height={hedi.h} />
+			<img class={pose} data-pose="awake" src="/scene/hedi-awake.png" alt="" width={hedi.w} height={hedi.h} />
+			<img class={pose} data-pose="sit" src="/scene/hedi-sit.png" alt="" width={hedi.w} height={hedi.h} />
+			<svg class={snore} data-snore viewBox="0 0 3 3" width="3" height="3" aria-hidden="true" shape-rendering="crispEdges">
+				<path d="M0 0h3v1H0zM1 1h1v1H1zM0 2h3v1H0z" />
+			</svg>
+		</div>
+		<span class={shade} data-shade aria-hidden="true"></span>
+
+		<button class={hotspot} type="button" data-hotspot="monitor" style="left: 104px; top: 84px; width: 42px; height: 38px">
+			<span class={srOnly}>Monitor: change the channel. Now showing <span data-program-label>an editor, scrolling through Rust</span>.</span>
+		</button>
+		<button class={hotspot} type="button" data-hotspot="hedi" style={`left: ${hedi.x + 2}px; top: ${hedi.y + 26}px; width: ${hedi.w - 4}px; height: ${hedi.h - 26}px`}>
+			<span class={srOnly}>Hedi, black Labrador. Wake her.</span>
+		</button>
+		<button class={hotspot} type="button" data-hotspot="signal" style={`left: ${beacon.x - 8}px; top: ${beacon.y - 8}px; width: 18px; height: 30px`}>
+			<span class={srOnly}>Red navigation light on the Havel.</span>
+		</button>
+	</div>
+</div>
+<p class={srOnly}>
+	A pixel-art room in Berlin-Spandau: a desk with a lamp, a monitor and a small
+	server rack; plants; a black Labrador asleep on the rug. Through the window,
+	the island Eiswerder across the Havel: a steel arch bridge, red-brick factory
+	halls, a tall loft building, a water tower and trees.
+</p>

@@ -1,6 +1,5 @@
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
-import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 
 export default defineConfig({
@@ -8,14 +7,26 @@ export default defineConfig({
 	output: "static",
 	fonts: [
 		{
+			// The 16-dot Japanese gothic that PC-98 system text was set in; only
+			// used at multiples of 16px so its dots land on whole pixels.
 			provider: fontProviders.google(),
-			name: "Archivo",
-			cssVariable: "--font-archivo",
-			weights: [400, 500, 600],
+			name: "DotGothic16",
+			cssVariable: "--font-dot",
+			weights: [400],
 			styles: ["normal"],
-			subsets: ["latin"],
+			subsets: ["latin", "japanese"],
 			display: "swap",
-			fallbacks: ["Helvetica Neue", "Arial", "sans-serif"],
+			fallbacks: ["ui-monospace", "monospace"],
+		},
+		{
+			provider: fontProviders.google(),
+			name: "Atkinson Hyperlegible Next",
+			cssVariable: "--font-read",
+			weights: [400, 600],
+			styles: ["normal", "italic"],
+			subsets: ["latin", "latin-ext"],
+			display: "swap",
+			fallbacks: ["system-ui", "sans-serif"],
 		},
 	],
 	integrations: [
@@ -28,7 +39,6 @@ export default defineConfig({
 			filter: (page) => !page.includes("/drafts/"),
 		}),
 	],
-	vite: { plugins: [tailwindcss()] },
 	prefetch: {
 		prefetchAll: true,
 		defaultStrategy: "viewport",

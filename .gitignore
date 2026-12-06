@@ -34,3 +34,6 @@ playwright-report/
 # python cache
 __pycache__/
 *.pyc
+
+# panda css codegen
+styled-system/

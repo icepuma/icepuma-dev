@@ -18,12 +18,15 @@ const stack = defineCollection({
 	}),
 });
 
-const calendar = defineCollection({
-	loader: file("src/content/calendar/schedule.yaml"),
+const talks = defineCollection({
+	loader: file("src/content/talks/talks.yaml"),
 	schema: z.object({
-		day: z.string(),
-		focus: z.string(),
-		url: z.string().url().optional(),
+		title: z.string(),
+		event: z.string(),
+		place: z.string(),
+		date: z.coerce.date(),
+		url: z.string().url(),
+		abstract: z.string(),
 	}),
 });
 
@@ -36,4 +39,4 @@ const socials = defineCollection({
 	}),
 });
 
-export const collections = { projects, stack, calendar, socials };
+export const collections = { projects, stack, talks, socials };

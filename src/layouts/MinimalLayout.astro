@@ -1,128 +1,65 @@
 ---
 import { Font } from "astro:assets";
+import { srOnly } from "@/styles/shared";
 
-import "@/styles/global.css";
+import "@/styles/panda.css";
 
 export interface Props {
 	title: string;
 	description?: string;
+	noindex?: boolean;
 }
 
-const { title, description } = Astro.props;
+const fallback =
+	"Principal Software Engineer in Berlin. I help teams ship with AI agents: AI code cleanup, legacy migration, agentic SDLC setup and workshops.";
+const { title, description = fallback, noindex = false } = Astro.props;
 const siteName = "icepuma.dev";
 const pageTitle = title === siteName ? siteName : `${title} - ${siteName}`;
+const image = new URL("/og.png", Astro.site ?? Astro.url).href;
 ---
 
 <!doctype html>
 <html lang="en">
+	<!--
+	      ▄▀▀▄
+	      █▄▀█▄▄▄▄      You found the source. Hedi found the sofa.
+	       ▀▄█████▀█    Try the arrow keys: ↑ ↑ ↓ ↓ ← → ← →
+	         █▀ █▀
+	-->
 	<head>
 		<meta charset="UTF-8" />
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-		/>
-		<meta name="color-scheme" content="light dark" />
-		<meta
-			name="theme-color"
-			content="#e5e4df"
-			media="(prefers-color-scheme: light)"
-		/>
-		<meta
-			name="theme-color"
-			content="#111110"
-			media="(prefers-color-scheme: dark)"
-		/>
-		{description && <meta name="description" content={description} />}
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+		<meta name="color-scheme" content="dark" />
+		<meta name="theme-color" content="#0e0e1f" />
+		<meta name="description" content={description} />
+		{noindex && <meta name="robots" content="noindex" />}
 		<meta property="og:title" content={pageTitle} />
-		<meta
-			property="og:description"
-			content={description || "Principal Engineer at Dataciders GmbH · Berlin, Germany"}
-		/>
+		<meta property="og:description" content={description} />
 		<meta property="og:type" content="website" />
 		<meta property="og:url" content={Astro.url} />
-		<meta name="twitter:card" content="summary" />
+		<meta property="og:image" content={image} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="A pixel-art room at night with a glowing monitor, a server rack and a sleeping black Labrador; through the window, the island Eiswerder on the Havel." />
+		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={pageTitle} />
-		<meta
-			name="twitter:description"
-			content={description || "Principal Engineer at Dataciders GmbH · Berlin, Germany"}
-		/>
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={image} />
 		<title>{pageTitle}</title>
 		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
-		<link
-			rel="icon"
-			type="image/png"
-			sizes="16x16"
-			href="/favicon-16x16.png"
-		/>
-		<link
-			rel="icon"
-			type="image/png"
-			sizes="32x32"
-			href="/favicon-32x32.png"
-		/>
-		<link
-			rel="apple-touch-icon"
-			sizes="180x180"
-			href="/apple-touch-icon.png"
-		/>
+		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/site.webmanifest" />
 		<link rel="sitemap" href="/sitemap-index.xml" />
+		<link rel="author" href="/humans.txt" />
 		<link rel="canonical" href={Astro.url} />
-		<Font cssVariable="--font-archivo" preload={[{ weight: 400 }, { weight: 600 }]} />
-		<script is:inline>
-			(() => {
-				let theme = "system";
-
-				try {
-					const savedTheme = window.localStorage.getItem("theme");
-					if (
-						savedTheme === "light" ||
-						savedTheme === "dark" ||
-						savedTheme === "system"
-					) {
-						theme = savedTheme;
-					}
-				} catch {}
-
-				const systemPrefersDark = window.matchMedia(
-					"(prefers-color-scheme: dark)",
-				).matches;
-				const resolvedTheme =
-					theme === "system"
-						? systemPrefersDark
-							? "dark"
-							: "light"
-						: theme;
-
-				document.documentElement.setAttribute("data-theme", resolvedTheme);
-				document.documentElement.dataset.themeChoice = theme;
-				document.documentElement.style.colorScheme = resolvedTheme;
-			})();
-		</script>
-		<script is:inline>
-			// The receiver powers on once per visit (the needle tunes in and the
-			// display runs its segment test), and never when the reader arrives on
-			// an anchor or comes back through history.
-			(() => {
-				try {
-					const [entry] = performance.getEntriesByType("navigation");
-					if (
-						sessionStorage.getItem("receiver-boot") ||
-						location.hash ||
-						entry?.type === "back_forward"
-					)
-						return;
-					sessionStorage.setItem("receiver-boot", "1");
-					document.documentElement.setAttribute("data-boot", "");
-				} catch {}
-			})();
-		</script>
+		<Font cssVariable="--font-dot" preload={[{ subset: "latin" }]} />
+		<Font cssVariable="--font-read" preload={[{ weight: 400, style: "normal", subset: "latin" }]} />
+		<slot name="head" />
 	</head>
-	<body
-		id="top"
-		tabindex="-1"
-		class="min-h-screen bg-background font-sans text-foreground antialiased"
-	>
+	<body>
 		<slot />
+		<p class={srOnly} aria-live="polite" data-announce></p>
 	</body>
 </html>

@@ -1,0 +1,15 @@
+/* TEAM */
+Engineer: Stefan Ruzitschka
+Role: Principal Software Engineer, Dataciders SE
+Location: Berlin-Spandau, Germany
+Site: https://icepuma.dev
+
+Chief Morale Officer: Hedi
+Species: Black Labrador
+Duties: Sleeping on the rug, waking up for secrets
+
+/* SITE */
+Built with: Astro, TypeScript, Tailwind CSS
+Type: DotGothic16, Atkinson Hyperlegible Next
+Art: pixel art of a room in Spandau, with Eiswerder across the Havel
+Hint: there are seven secrets. /secrets keeps score.

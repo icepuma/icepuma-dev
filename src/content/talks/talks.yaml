@@ -1,0 +1,10 @@
+- id: 1
+  title: How I use cloud-hypervisor to build a DevOps training platform
+  event: Cloud Native Days Norway 2026
+  place: Kulturhuset i Bergen
+  date: 2026-10-27
+  url: https://2026.cloudnativedays.no/speaker/stefan-ruzitschka
+  abstract: >-
+    Incidents are rare, so where do you practise? Behind the scenes of intar,
+    my open-source DevOps training platform, where every scenario gets its own
+    throwaway cloud-hypervisor VM.
