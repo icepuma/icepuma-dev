@@ -8,16 +8,16 @@ web
 
 ## Product Purpose
 
-Stefan Ruzitschka's personal homepage presents his projects, professional background, tools, weekly open-source schedule, music channels, and social links. Visitors can read the content and open its external links. Projects lead the page.
+The personal site of Stefan Ruzitschka, Principal Software Engineer at Dataciders SE in Berlin, built for thought leadership and client work in four topics, matching the LinkedIn pitch: AI code cleanup, agentic SDLC, agent security, and high-reliability systems. The Quests section carries that pitch word for word. Visitors arrive in one pixel-art scene, then read the projects, talks, background, stack, and social links.
 
 ## Capabilities and Constraints
 
-Keep the existing copy, URLs, content collections, list order, section anchors, and single static Astro page. Preserve six projects, seven stack categories and 21 tools, seven calendar entries, eight music channels, four social links, the bio, and the footer. All music channels remain in one static list.
+A static Astro site with three pages: the homepage, /secrets and the 404 page. Content comes from collections: six projects, talks, seven stack categories with 21 tools, and four social links. All content is in the HTML without JavaScript; the scene and its secrets are enhancements.
 
 ## Brand Commitments
 
-The approved world is Braun, in the tradition of Dieter Rams and Dietrich Lubs: warm grey paper, white and anthracite bodies, black print, one signal orange for now and for action, and one green pilot lamp for "on". The hero is a receiver whose tuning scale is the real weekly schedule, whose needle and display follow the Berlin clock, and whose hyper-realistic aluminium knob switches between Light, Auto, and Dark. Navigation is a row of push-button keys that latch on the current section; section headings pair the plain English name with a small German sub-label. Keep plain section names, always-visible navigation without numbers or sliding indicators, no separator lines, and physical control feedback. Use Archivo alone, as Braun used one grotesque. Do not reproduce the Braun logo, product names, model numbers, or other marks, do not invent readings, statuses, or other fictional data, and never play sound. Build and review the working page directly.
+The approved direction is "Dispatch after Dark": a PC-98-style night scene of a room in Berlin-Spandau. Through its window you see the island Eiswerder across the Havel, with its steel arch bridge, red-brick powder-works halls, the loft tower and the water tower. The room has a live monitor, a server rack, and Hedi, a black Labrador, asleep on the rug. Light follows the Berlin clock. Below the scene sits a visual-novel dialogue box, and sections are drawn as windows. Seven secrets are hidden in the room, each with a hint and a public way in on /secrets. DotGothic16 is the pixel face; Atkinson Hyperlegible Next is the reading face. Never invent biography, never play sound, and never copy an existing game's characters, art or levels.
 
 ## Accessibility & Inclusion
 
-Support light, dark, and system themes, keyboard access, small screens, reduced motion, and readable content without JavaScript. Target WCAG 2.2 AA. Use at least 44px control targets.
+Target WCAG 2.2 AA: keyboard access, 44px targets, reduced motion honoured, a pause control for everything that moves, no single-key shortcuts (the arrow code is the only key sequence and it only plays an animation), and a text description of the scene.

@@ -10,9 +10,8 @@ bun run preview
 bun run deploy
 ```
 
-Run `bun run build && bun test` to check the build, colour contrast in both
-themes, theme behavior, the knob's detents, the Berlin schedule clock, the
-tuning scale and display, and content preservation. The content tests read the
-generated `dist/index.html`.
+Run `bun run build && bun test` to check the build, colour contrast, the
+Berlin clock and scene phases, stage scaling, the monitor's frames, the
+secrets, and the built pages. The content tests read `dist/`.
 
-See [DESIGN.md](DESIGN.md) for the homepage's colors, layout, and interaction rules.
+See [DESIGN.md](DESIGN.md) for the scene, palette, type and secrets.

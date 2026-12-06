@@ -1,15 +1,13 @@
 ---
-import ExternalLink from "@/components/ExternalLink.astro";
-import Nav from "@/components/Nav.astro";
-import Receiver from "@/components/Receiver.astro";
-import SectionHeading from "@/components/SectionHeading.astro";
-import MinimalLayout from "@/layouts/MinimalLayout.astro";
 import { getCollection, render } from "astro:content";
+import Nav from "@/components/Nav.astro";
+import Scene from "@/components/Scene.astro";
+import Window from "@/components/Window.astro";
+import MinimalLayout from "@/layouts/MinimalLayout.astro";
 
-const formatProjectDestination = (href: string) => {
-	const destination = new URL(href);
-	const pathname = destination.pathname.replace(/\/+$/, "");
-	return `${destination.hostname}${pathname}`;
+const destination = (href: string) => {
+	const url = new URL(href);
+	return `${url.hostname}${url.pathname.replace(/\/+$/, "")}`;
 };
 
 const stackEntries = (await getCollection("stack")).sort(
@@ -43,234 +41,201 @@ const stackLink = (item: string) => {
 	if (!href) throw new Error(`stackLinks has no link for "${item}"`);
 	return href;
 };
-const calendarEntries = (await getCollection("calendar")).sort(
-	(a, b) => Number(a.id) - Number(b.id),
-);
-const scaleDays = calendarEntries.map((entry) => ({
-	day: entry.data.day,
-	focus: entry.data.focus,
-	url: entry.data.url,
-}));
-const socialEntries = (await getCollection("socials")).sort(
-	(a, b) => Number(a.id) - Number(b.id),
-);
 
-const projectEntries = await getCollection("projects");
 const projects = await Promise.all(
-	projectEntries
+	(await getCollection("projects"))
 		.sort((a, b) => a.data.order - b.data.order)
-		.map(async (entry) => {
-			const { Content } = await render(entry);
-			return {
-				data: entry.data,
-				Content,
-				destination: formatProjectDestination(entry.data.url),
-			};
-		}),
+		.map(async (entry) => ({
+			data: entry.data,
+			Content: (await render(entry)).Content,
+		})),
 );
-
-const musicLinks = [
+const talks = (await getCollection("talks")).sort(
+	(a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const socials = (await getCollection("socials")).sort(
+	(a, b) => Number(a.id) - Number(b.id),
+);
+const linkedin = socials.find(({ data }) => data.platform === "LinkedIn");
+if (!linkedin) throw new Error("socials.yaml has no LinkedIn entry");
+// The pitch, as on LinkedIn: each quest is a problem and what I do about it.
+const quests = [
 	{
-		name: "Tortuga Room",
-		url: "https://www.youtube.com/@tortugaroom",
-		genre: "Electronic",
-		description:
-			"Seoul-based mix platform with a loose underground-party feel, sharing DJ sessions that move between deep, psychedelic, and more atmospheric electronic sets.",
+		problem: "AI wrote half your codebase and nobody trusts it.",
+		answer:
+			"I clean up the AI slop and set standards so your team owns what ships next.",
 	},
 	{
-		name: "Yoyaku Record Store",
-		url: "https://www.youtube.com/@yoyakurecordstore",
-		genre: "Minimal",
-		description:
-			"Paris record store and label hub focused on electronic music, pairing a large vinyl catalog with mixes, artist sessions, and record culture from its 18th arrondissement base.",
+		problem: "You want an agentic SDLC, not just a Copilot license.",
+		answer:
+			"I build the workflows, guardrails and review loops that let agents do real work, and I've run this setup in production for enterprise clients.",
 	},
 	{
-		name: "EPHIMERA Tulum",
-		url: "https://www.youtube.com/@EPHIMERATulum",
-		genre: "Organic house",
-		description:
-			"Tulum-born audio-visual project streaming live DJ sets from natural locations and pushing the electronic sound of the Mexican Caribbean outward.",
+		problem: "Your AI agents have more access than your interns.",
+		answer:
+			"I lock down systems, data and pipelines before that becomes an incident.",
 	},
-	{
-		name: "RE: ANALOG",
-		url: "https://www.youtube.com/@REANALOG",
-		genre: "Disco",
-		description:
-			"Vinyl-centered channel and studio pairing improvised listening sessions with guest DJ sets, record culture, and a warm crate-digging atmosphere.",
-	},
-	{
-		name: "Stil vor Talent",
-		url: "https://www.youtube.com/@StilvorTalentTv",
-		genre: "House",
-		description:
-			"Berlin label and event platform sharing artist releases, DJ clips, and dancefloor moments from its house-leaning electronic orbit.",
-	},
-	{
-		name: "Yuna Room",
-		url: "https://www.youtube.com/@Twilight441",
-		genre: "Deep house",
-		description:
-			"Playlist-and-mix channel moving from deep house into softer late-night selections, including pop, R&B, and groove-heavy listening sessions.",
-	},
-	{
-		name: "L'atelier de Musique",
-		url: "https://www.youtube.com/@Latelier__de__Musique",
-		genre: "Jazz-funk",
-		description:
-			"Record-driven channel built around themed vinyl episodes that drift through psychedelic soul, disco, jazz-funk, and other dusty global grooves.",
-	},
-	{
-		name: "European Metal Channel",
-		url: "https://www.youtube.com/@EuropeanMetalChannelOfficial",
-		genre: "Metal",
-		description:
-			"Long-running curation channel spotlighting new European metal releases, scene roundups, and country-spanning band selections.",
-	},
-] as const;
+];
+// Working since 2007; counted at build time so the number never goes stale.
+const years = new Date().getFullYear() - 2007;
+const topics = [
+	"AI code cleanup",
+	"Agentic SDLC",
+	"Agent security",
+	"High-reliability systems",
+];
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+	day: "numeric",
+	month: "short",
+	year: "numeric",
+});
 ---
 
-<MinimalLayout
-	title="Stefan Ruzitschka"
-	description="Principal Engineer at Dataciders GmbH — Berlin, Germany"
->
+<MinimalLayout title="Stefan Ruzitschka">
 	<a href="#main" class="skip-link">Skip to content</a>
-	<header class="site-header">
-		<div class="header-inner page-width">
-			<a class="brand control" href={import.meta.env.BASE_URL} data-back-to-top aria-label="icepuma.dev, back to top">
-				icepuma.dev
-			</a>
-			<Nav />
-			<a class="control key back-to-top" href={import.meta.env.BASE_URL} data-back-to-top>Back to top <svg class="external-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg></a>
-		</div>
+	<header class="site-header column">
+		<a class="brand dot" href="/">icepuma.dev <span class="jp" lang="ja" aria-hidden="true">夜の通信</span></a>
+		<p class="header-clock dot">Berlin <time data-clock>--:--</time></p>
 	</header>
 
-	<main class="page-width" id="main" tabindex="-1">
-		<div class="hero">
-			<div class="identity">
-				<h1>Stefan Ruzitschka</h1>
-				<p>
-					<span class="identity-role">Principal Engineer at <ExternalLink href="https://dataciders.com/" class="employer-link">Dataciders GmbH</ExternalLink></span>
-					<span class="identity-location">Berlin, Germany</span>
+	<main id="main" tabindex="-1">
+		<div class="column">
+			<Scene />
+
+			<div class="dialogue">
+				<h1 class="nameplate dot">Stefan Ruzitschka</h1>
+				<p class="lede">
+					Principal Software Engineer at <a href="https://dataciders.com/">Dataciders SE</a>,
+					Berlin. I help teams trust the code AI writes, put agents to real work, and
+					keep them on a short leash, on top of {years} years of building systems that
+					stay up.
 				</p>
+				<ul class="topics dot" aria-label="Topics">
+					{topics.map((topic) => <li>{topic}</li>)}
+				</ul>
+				<p class="line" data-dialogue>
+					<span class="line-speaker dot" data-speaker hidden></span>
+					<span data-line>Late in Spandau. The rack hums, Hedi snores, and the last deploy is green.</span>
+					<span class="line-more" aria-hidden="true">▼</span>
+				</p>
+				<div class="scene-controls">
+					<button class="key dot" type="button" data-pause aria-pressed="false">
+						<span aria-hidden="true">❚❚</span> <span data-pause-label>Pause scene</span>
+					</button>
+					<span>The room is live. Some things in it answer when you click them.</span>
+				</div>
 			</div>
-			<Receiver days={scaleDays} />
+
+			<Window id="quests" title="Quests" jp="依頼" intro="You might need me if:">
+				<ol class="quests" role="list">
+					{quests.map(({ problem, answer }) => (
+						<li class="quest">
+							<h3>{problem}</h3>
+							<p>{answer}</p>
+						</li>
+					))}
+				</ol>
+				<p class="quest-cta">
+					<span class="dot">Sound familiar?</span>
+					<a class="key dot" href={linkedin.data.url}>▶ Let's talk</a>
+				</p>
+			</Window>
+
+			<Window id="projects" title="Projects" jp="作品" intro="Save slots: things I build and maintain.">
+				<ol class="slots" role="list">
+					{projects.map(({ data, Content }, index) => (
+						<li>
+							<a class="slot project-row" href={data.url}>
+								<span class="slot-number dot" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+								<h3>{data.name}</h3>
+								<Content />
+								<span class="slot-url">{destination(data.url)}</span>
+							</a>
+						</li>
+					))}
+				</ol>
+			</Window>
+
+			<Window id="talks" title="Talks" jp="講演" intro="Chapters told on stage.">
+				<ul class="talk-list" role="list">
+					{talks.map(({ data }) => (
+						<li>
+							<a class="chapter" href={data.url}>
+								<p class="chapter-meta dot">
+									<time datetime={data.date.toISOString().slice(0, 10)}>{dateFormat.format(data.date)}</time><br />
+									{data.event}<br />{data.place}
+								</p>
+								<div>
+									<h3>{data.title}</h3>
+									<p>{data.abstract}</p>
+									<span class="chapter-link">Speaker page →</span>
+								</div>
+							</a>
+						</li>
+					))}
+				</ul>
+			</Window>
+
+			<Window id="about" title="About" jp="人物">
+				<div class="about">
+					<p class="about-copy">
+						Principal Software Engineer with {years} years of shipping end to end. I care
+						about systems that fail gracefully, platforms that get out of the way, and
+						migrations that happen one safe step at a time. These days I spend a lot of
+						that time working out where AI agents help and where they need a short leash.
+					</p>
+					<dl class="party">
+						<dt>Class</dt><dd>Principal Engineer</dd>
+						<dt>Guild</dt><dd>Dataciders SE</dd>
+						<dt>Base</dt><dd>Berlin-Spandau</dd>
+						<dt>Party</dt><dd>Hedi, black Labrador, Chief Morale Officer</dd>
+					</dl>
+				</div>
+			</Window>
+
+			<Window id="stack" title="Stack" jp="道具" intro="The inventory.">
+				<dl class="stack-list">
+					{stackEntries.map((entry) => (
+						<div>
+							<dt>{entry.data.category}</dt>
+							<dd>
+								<ul class="stack-tools" role="list">
+									{entry.data.items.map((item) => (
+										<li><a class="stack-link" href={stackLink(item)}>{item}</a></li>
+									))}
+								</ul>
+							</dd>
+						</div>
+					))}
+				</dl>
+			</Window>
+
+			<Window id="social" title="Social" jp="連絡" intro="Where to find me.">
+				<ul class="socials" role="list">
+					{socials.map(({ data }) => (
+						<li>
+							<a class="key social-row" href={data.url}>
+								{data.platform} <span>{data.handle}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</Window>
 		</div>
-
-		<section class="page-section projects-section" id="projects" aria-labelledby="projects-heading" tabindex="-1">
-			<SectionHeading title="Projects" sub="Projekte" intro="Things I build and maintain." />
-			<ul class="project-list" role="list">
-				{projects.map(({ data, Content, destination }) => (
-					<li>
-						<ExternalLink href={data.url} class="project-row" panel>
-							<h3>{data.name}</h3>
-							<div class="project-description"><Content /></div>
-							<p class="project-destination">
-								{destination.split("/").map((part, index) => (
-									<Fragment>{index > 0 && "/"}{index > 0 && <wbr />}{part}</Fragment>
-								))}
-							</p>
-						</ExternalLink>
-					</li>
-				))}
-			</ul>
-		</section>
-
-		<section class="page-section" id="about" aria-labelledby="about-heading" tabindex="-1">
-			<SectionHeading title="About" sub="Profil" />
-			<p class="about-copy">Principal Engineer with 15+ years of experience shipping <span class="whitespace-nowrap">end-to-end</span>. Specializing in <span class="whitespace-nowrap">high-reliability</span> systems, platform engineering, and <span class="whitespace-nowrap">monolith-to-microservices</span> migrations.</p>
-		</section>
-
-		<section class="page-section" id="stack" aria-labelledby="stack-heading" tabindex="-1">
-			<SectionHeading title="Stack" sub="Technische Daten" />
-			<dl class="stack-list">
-				{stackEntries.map((entry) => (
-					<div class="stack-row">
-						<dt>{entry.data.category}</dt>
-						<dd>
-							<ul class="stack-tools">
-								{entry.data.items.map((item) => (
-									<li><ExternalLink href={stackLink(item)} class="stack-link key">{item}</ExternalLink></li>
-								))}
-							</ul>
-						</dd>
-					</div>
-				))}
-			</dl>
-		</section>
-
-		<section class="page-section" id="calendar" aria-labelledby="calendar-heading" tabindex="-1">
-			<SectionHeading title="Calendar" sub="Wochenplan" intro="My weekly open-source schedule — what I work on and when." />
-			<dl class="calendar-list">
-				{calendarEntries.map((entry) => (
-					<div class="calendar-row" data-day={entry.data.day} data-focus={entry.data.focus}>
-						<dt>{entry.data.day}</dt>
-						<dd>
-							{entry.data.url ? (
-								<ExternalLink href={entry.data.url} class="calendar-link"><span class="sr-only">{entry.data.day}: </span>{entry.data.focus}</ExternalLink>
-							) : <span class="calendar-off">{entry.data.focus}</span>}
-						</dd>
-					</div>
-				))}
-			</dl>
-		</section>
-
-		<section class="page-section" id="music" aria-labelledby="music-heading" tabindex="-1">
-			<SectionHeading title="Music" sub="Musik" intro="Channels and record spaces worth keeping in rotation." />
-			<ul class="music-list" role="list">
-				{musicLinks.map((link) => (
-					<li>
-						<ExternalLink href={link.url} class="music-row" panel>
-							<div class="music-copy">
-								<div class="music-title"><h3>{link.name}</h3><span class="music-genre">{link.genre}</span></div>
-								<p>{link.description}</p>
-							</div>
-						</ExternalLink>
-					</li>
-				))}
-			</ul>
-		</section>
-
-		<section class="page-section" id="social" aria-labelledby="social-heading" tabindex="-1">
-			<SectionHeading title="Social" sub="Kontakt" intro="Where to find me online." />
-			<ul class="social-list" role="list">
-				{socialEntries.map((entry) => (
-					<li>
-						<ExternalLink href={entry.data.url} class="social-row" panel>
-							<div class="social-copy">
-								<span class="social-platform">{entry.data.platform}</span>
-								<span class="social-handle">{entry.data.handle}</span>
-							</div>
-						</ExternalLink>
-					</li>
-				))}
-			</ul>
-		</section>
 	</main>
 
-	<footer class="site-footer page-width">
-		<p>icepuma.dev — {new Date().getFullYear()}</p>
+	<footer class="site-footer column" data-end>
+		<p>icepuma.dev · {new Date().getFullYear()} · drawn pixel by pixel</p>
+		<p class="dot"><span class="jp" lang="ja">おやすみ</span> Good night.</p>
 	</footer>
+	<Nav />
 </MinimalLayout>
 
 <script>
-	import {
-		initBackToTop,
-		initHeaderState,
-		initSectionNavigation,
-	} from "@/utils/navigation";
-	import { initReceiverClock, initScaleTuning } from "@/utils/receiver";
-	initReceiverClock();
-	initScaleTuning();
-	initBackToTop();
-	initHeaderState();
-	initSectionNavigation();
+	import { initScene } from "@/utils/scene";
+	import { initStage } from "@/utils/stage";
+	initStage();
+	initScene();
 	// iOS only applies :active press styles once a touch listener exists.
 	document.addEventListener("touchstart", () => {}, { passive: true });
-	// Anchors clear the stuck header at whatever height the width and text size give it.
-	const header = document.querySelector<HTMLElement>(".site-header");
-	if (header) {
-		new ResizeObserver(() => {
-			document.documentElement.style.setProperty("--header-height", `${header.offsetHeight}px`);
-		}).observe(header);
-	}
 </script>

@@ -1,4 +1,4 @@
-// The weekly schedule is kept in Berlin time, whatever the visitor's zone.
+// The scene keeps Berlin time, whatever the visitor's zone.
 export const SCHEDULE_TIME_ZONE = "Europe/Berlin";
 export const WEEKDAYS = [
 	"Mon",
@@ -63,11 +63,16 @@ export function scheduleMoment(
 	};
 }
 
-// How far through the week the moment is, from Monday 00:00 at the left end
-// of the tuning scale (0) to the end of Sunday at the right (just under 1).
-export function weekFraction(dayIndex: number, hour: number, minute: number) {
-	const hours = dayIndex * 24 + hour + minute / 60;
-	return (((hours / 168) % 1) + 1) % 1;
+export type ScenePhase = "day" | "dusk" | "night" | "deep";
+
+// The scene's light for an hour of the Berlin day. Three in the morning has a
+// light of its own: only the monitor is on.
+export function scenePhase(hour: number): ScenePhase {
+	const h = ((Math.floor(hour) % 24) + 24) % 24;
+	if (h === 3) return "deep";
+	if (h >= 7 && h < 17) return "day";
+	if ((h >= 17 && h < 20) || h === 5 || h === 6) return "dusk";
+	return "night";
 }
 
 export function msUntilNextMinute(date: Date) {

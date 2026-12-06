@@ -1,0 +1,26 @@
+---
+import Nav from "@/components/Nav.astro";
+import MinimalLayout from "@/layouts/MinimalLayout.astro";
+---
+
+<MinimalLayout title="Nothing here" description="This page does not exist. Hedi looked." noindex>
+	<header class="site-header column">
+		<a class="brand dot" href="/">icepuma.dev <span class="jp" lang="ja" aria-hidden="true">夜の通信</span></a>
+	</header>
+	<main id="main" class="column">
+		<img class="lost-art" src="/scene/hedi-sleep.png" alt="Hedi, asleep" width="80" height="64" />
+		<div class="dialogue">
+			<h1 class="nameplate dot">BAD END</h1>
+			<p class="lede">You wandered off the map. There is nothing here but a sleeping dog, and she is not getting up for a 404.</p>
+			<div class="scene-controls">
+				<a class="key dot" href="/">▶ Continue from last save</a>
+			</div>
+		</div>
+	</main>
+	<Nav />
+</MinimalLayout>
+
+<script>
+	import { found } from "@/utils/scene";
+	found("lost");
+</script>

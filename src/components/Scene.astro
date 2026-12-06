@@ -1,0 +1,84 @@
+---
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from "@/utils/monitor";
+import { STAGE_HEIGHT, STAGE_WIDTH } from "@/utils/stage";
+
+// Everything below is placed in art pixels on the 418 by 187 stage, which is
+// scaled as one piece. The room is drawn with its window panes cut out; the
+// view of Eiswerder across the Havel sits behind them, one per time of day.
+const screen = { x: 111, y: 90 };
+const hedi = { x: 208, y: 113, w: 80, h: 64 };
+const beacon = { x: 354, y: 92 };
+// The status lamps on the rack, two art pixels square.
+const leds = [
+	[165, 69, "green", 0],
+	[168, 69, "green", 1],
+	[147, 77, "amber", 2],
+	[150, 77, "amber", 5],
+	[165, 77, "cyan", 3],
+	[168, 77, "cyan", 7],
+	[165, 86, "green", 4],
+	[168, 86, "amber", 6],
+	[147, 107, "amber", 8],
+	[150, 107, "green", 9],
+] as const;
+const phases = ["night", "dusk", "day"] as const;
+---
+
+<div class="stage-frame" data-stage-frame>
+	<div
+		class="stage"
+		data-stage
+		data-phase="night"
+		data-hedi="sleep"
+		style={`--w: ${STAGE_WIDTH}px; --h: ${STAGE_HEIGHT}px`}
+	>
+		{phases.map((phase) => (
+			<img
+				class="layer view"
+				data-view={phase}
+				src={`/scene/view-${phase}.png`}
+				alt=""
+				width="219"
+				height="117"
+				decoding="async"
+			/>
+		))}
+		<img class="layer room" src="/scene/room.png" alt="" width={STAGE_WIDTH} height={STAGE_HEIGHT} decoding="async" />
+		<span class="beacon" data-beacon style={`left: ${beacon.x}px; top: ${beacon.y}px`}></span>
+		{leds.map(([x, y, color, delay]) => (
+			<span class={`led led-${color}`} style={`left: ${x}px; top: ${y}px; --d: ${delay}`}></span>
+		))}
+		<canvas
+			class="screen"
+			data-screen
+			width={SCREEN_WIDTH}
+			height={SCREEN_HEIGHT}
+			style={`left: ${screen.x}px; top: ${screen.y}px`}
+		></canvas>
+		<div class="hedi" style={`left: ${hedi.x}px; top: ${hedi.y}px; width: ${hedi.w}px; height: ${hedi.h}px`}>
+			<img class="hedi-pose" data-pose="sleep" src="/scene/hedi-sleep.png" alt="" width={hedi.w} height={hedi.h} />
+			<img class="hedi-pose" data-pose="awake" src="/scene/hedi-awake.png" alt="" width={hedi.w} height={hedi.h} />
+			<img class="hedi-pose" data-pose="sit" src="/scene/hedi-sit.png" alt="" width={hedi.w} height={hedi.h} />
+			<svg class="snore" viewBox="0 0 3 3" width="3" height="3" aria-hidden="true" shape-rendering="crispEdges">
+				<path d="M0 0h3v1H0zM1 1h1v1H1zM0 2h3v1H0z" />
+			</svg>
+		</div>
+		<span class="night-shade" aria-hidden="true"></span>
+
+		<button class="hotspot" type="button" data-hotspot="monitor" style="left: 104px; top: 84px; width: 42px; height: 38px">
+			<span class="sr-only">Monitor: switch program. Now showing <span data-program-label>an editor, scrolling through Rust</span>.</span>
+		</button>
+		<button class="hotspot" type="button" data-hotspot="hedi" style={`left: ${hedi.x + 2}px; top: ${hedi.y + 26}px; width: ${hedi.w - 4}px; height: ${hedi.h - 26}px`}>
+			<span class="sr-only">Hedi, black Labrador. Wake her.</span>
+		</button>
+		<button class="hotspot" type="button" data-hotspot="signal" style={`left: ${beacon.x - 8}px; top: ${beacon.y - 8}px; width: 18px; height: 30px`}>
+			<span class="sr-only">Red navigation light on the Havel.</span>
+		</button>
+	</div>
+</div>
+<p class="sr-only">
+	A pixel-art room in Berlin-Spandau: a desk with a lamp, a monitor and a small
+	server rack; plants; a black Labrador asleep on the rug. Through the window,
+	the island Eiswerder across the Havel: a steel arch bridge, red-brick factory
+	halls, a tall loft building, a water tower and trees.
+</p>

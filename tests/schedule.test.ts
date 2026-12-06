@@ -1,11 +1,8 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import {
 	msUntilNextMinute,
 	scheduleMoment,
-	WEEKDAYS,
-	weekFraction,
+	scenePhase,
 } from "../src/utils/schedule";
 
 test("reads the weekday and clock in Berlin, whatever the visitor's zone", () => {
@@ -51,29 +48,18 @@ test("follows both daylight saving changes", () => {
 	});
 });
 
-test("maps the week onto the length of the tuning scale", () => {
-	expect(weekFraction(0, 0, 0)).toBe(0);
-	expect(weekFraction(3, 12, 0)).toBeCloseTo(0.5);
-	expect(weekFraction(4, 2, 30)).toBeCloseTo(98.5 / 168);
-	expect(weekFraction(6, 23, 59)).toBeGreaterThan(0.9999);
-	expect(weekFraction(6, 23, 59)).toBeLessThan(1);
+test("lights the room for Berlin's hour", () => {
+	const phases = Array.from({ length: 24 }, (_, hour) => scenePhase(hour));
+	expect(phases.join(" ")).toBe(
+		[
+			"night night night deep night dusk dusk",
+			"day day day day day day day day day day",
+			"dusk dusk dusk night night night night",
+		].join(" "),
+	);
 });
 
 test("waits until the next minute boundary", () => {
 	expect(msUntilNextMinute(new Date("2026-09-23T10:15:42.500Z"))).toBe(17_500);
 	expect(msUntilNextMinute(new Date("2026-09-23T10:15:00.000Z"))).toBe(60_000);
-});
-
-test("uses the same day order as the schedule", () => {
-	const schedule = readFileSync(
-		fileURLToPath(
-			new URL("../src/content/calendar/schedule.yaml", import.meta.url),
-		),
-		"utf8",
-	);
-	const days = Array.from(
-		schedule.matchAll(/^\s*day:\s*(\w+)/gm),
-		(match) => match[1],
-	);
-	expect(days).toEqual([...WEEKDAYS]);
 });

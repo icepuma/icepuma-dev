@@ -1,84 +1,58 @@
 # icepuma.dev
 
-Personal portfolio website built with Astro, TypeScript, and Tailwind CSS v4, in the Braun register: warm grey paper, printed panels, one signal orange and one green pilot lamp, and a single receiver in the hero whose tuning scale is the real weekly schedule and whose knob switches the theme.
+The personal site of Stefan Ruzitschka (Principal Software Engineer, Dataciders SE), built with Astro, TypeScript and Tailwind CSS v4. The direction is "Dispatch after Dark": a PC-98-style pixel-art room in Berlin-Spandau at night, with Eiswerder across the Havel through the window. The monitor keeps running, the light follows the Berlin clock, Hedi the Labrador sleeps on the rug, and seven secrets are hidden in the room. See `DESIGN.md` and `PRODUCT.md`.
 
 ## Key Files
 
 ### Components
-- `src/components/Nav.astro` - Six round section buttons with lowercase legends; the current section's button lights
-- `src/components/Receiver.astro` - The hero object: scale window, Berlin display, today's station, grille, knob
-- `src/components/TuningScale.astro` - The week as a waveband, built from the calendar collection
-- `src/components/ThemeKnob.astro` - Three-radio selector drawn as a hyper-realistic knob; saved choice checked while parsing
-- `src/components/SectionHeading.astro` - Pilot lamp, title, German sub-label, intro
-- `src/components/ExternalLink.astro` - Link off the site, same tab; `panel` adds the corner arrow that swaps on hover
+- `src/components/Scene.astro` - The stage: room, per-phase views, LEDs, beacon, monitor canvas, Hedi sprites, hotspots
+- `src/components/Window.astro` - A section drawn as a window (title bar, Japanese sub-label, body)
+- `src/components/Nav.astro` - Function-key bar; the secrets counter sits outside the `<nav>`
 
-### Layouts
-- `src/layouts/MinimalLayout.astro` - Base layout, font, metadata, pre-paint theme script, once-per-visit boot flag
+### Layouts and pages
+- `src/layouts/MinimalLayout.astro` - Fonts, metadata, OG card, live region for announcements
+- `src/pages/index.astro` - Dialogue box and the sections: projects, talks, about, stack, social
+- `src/pages/secrets.astro` - Hints, spoilers and a public trigger for every secret
+- `src/pages/404.astro` - "Bad end"; also a secret
 
 ### Utilities
-- `src/utils/theme.ts` - Theme state, persistence, view transitions, the reveal from the knob
-- `src/utils/knob.ts` - Knob detents and drag physics (pure), and the selector's pointer controller
-- `src/utils/receiver.ts` - Today marker, minute clock, needle, display digits, scale tuning
-- `src/utils/scale.ts` - Tuning scale geometry and stations, used at build time (pure)
-- `src/utils/lcd.ts` - Seven-segment geometry and digits (pure)
-- `src/utils/schedule.ts` - Berlin weekday and clock, week fraction (pure)
-- `src/utils/navigation.ts` - Scroll spy, back to top, header scroll state
+- `src/utils/scene.ts` - Wires the scene: clock, phases, dialogue, pause, hotspots, eggs, counter
+- `src/utils/monitor.ts` - Monitor programs as pure frames, and the canvas player
+- `src/utils/secrets.ts` - The secrets, storage, the key-sequence detector, Morse timings (pure)
+- `src/utils/stage.ts` - Integer-scale fit and crop for the stage
+- `src/utils/schedule.ts` - Berlin clock and `scenePhase` (pure)
 
-### Data
+### Data and art
 - `src/content/projects/*.md` - Six projects (name, url, order)
+- `src/content/talks/talks.yaml` - Talks
 - `src/content/stack/stack.yaml` - Seven categories, 21 tools
-- `src/content/calendar/schedule.yaml` - Seven weekly entries; also drives the tuning scale
 - `src/content/socials/links.yaml` - Four social links
-- `src/pages/index.astro` - The page itself, including the eight music channels
+- `public/scene/` - room.png (panes cut out), view-{night,dusk,day}.png, hedi-{sleep,awake,sit}.png
+- `public/og.png` - Social card, the night scene at 2x
 
 ### Styling
-- `src/styles/tokens.css` - Colour and material tokens for both themes, tagged for the contrast test
-- `src/styles/global.css` - Base, layout, components, the knob, motion, and preference queries
+- `src/styles/tokens.css` - The night palette, tagged for the contrast test
+- `src/styles/global.css` - Base, stage, dialogue, windows, f-keys, secrets, motion
 
 ## Commands
 
 ```bash
-# Development
 bun run dev
-
-# Build (includes lint, format, typecheck)
-bun run build
-
-# Tests (run the build first; the content tests read dist/index.html)
-bun test
+bun run build   # lint, format, astro check, tsc for tests, build
+bun test        # run after the build; content tests read dist/
 ```
 
-## Theme System
-
-The site uses a CSS variable-based theme system with Tailwind CSS v4:
-
-1. **CSS Variables**: hex tokens in `tokens.css` for both grounds, plus a no-JS system copy and more-contrast overrides; key, metal, and shadow material tokens are not measured
-2. **Theme Switching**: `data-theme` (resolved light/dark) and `data-theme-choice` (light/dark/system) on the HTML element; the knob's radios follow `data-theme-choice`
-3. **Semantic Roles**: `background`, `surface`, `surface-hover`, `foreground`, `muted-foreground`, `primary` (orange text for hover and focus), `signal` (orange marks and fills), `lamp` (green pilot lamps), `rule`, `rule-strong`, `ring`, `window` (the scale's glass), `lcd`
-4. **Palette**: one signal orange for now and for action, one green lamp for "on", and everything else in black and grey print
-
-### Colour Usage
-
-```css
-/* Use semantic roles, never raw hex */
-bg-background          /* page ground */
-text-foreground        /* print */
-text-muted-foreground  /* grey print: intros, labels, and all recorded data */
-text-primary           /* orange text, on hover and focus only */
-var(--signal)          /* the needle, the knob's indicator, a panel's lit arrow, the Today tag */
-var(--lamp)            /* pilot lamps: the current section, today */
-```
-
-Keep orange for now and for action and green for lamps; data is grey print, never a hue. Every colour change comes with a shape change. See `DESIGN.md` for the full system.
+Building inside a worktree nested in another checkout fails while Astro loads its config (vitejs/vite#23672). Build from a copy outside the checkout until oxc-resolver 11.25.0 lands.
 
 ## Conventions
 
 - Use tabs for indentation
-- Run `bun run build` before committing (includes linting and formatting)
-- Change colour tokens only in `tokens.css`; `tests/contrast.test.ts` measures every palette
-- Keep the content-test hooks (`project-row`, `stack-link`, `calendar-row`, `data-scale`, `data-lcd`, `data-theme-knob`, `data-live-*`, bare `<h3>` and `<dt>`, nothing hidden inside `<nav>`)
-- Utilities must not touch the DOM at import time; the tests load them into a fake `window` and `document`
-- Keep the knob's radios as the source of truth; the drawn knob only turns them
-- Never reproduce Braun marks, product names, or model numbers; the site is inspired by the design language
-- Keep components small and focused
-- Prefer Astro components over framework components for static content
+- Run `bun run build` before committing
+- Change colours only in `tokens.css`; `tests/contrast.test.ts` measures them
+- Place overlays in art pixels on the 418 by 187 stage; keep art at integer scale with `image-rendering: pixelated`
+- Set DotGothic16 only at 16, 32 or 48px
+- Every secret needs a hint and a public trigger in `SECRETS`; no single-key shortcuts
+- Keep the content-test hooks: `project-row`, `stack-link`, `social-row`, `data-hotspot`, `data-clock`, `data-pause`, bare `<h3>` and `<dt>`, nothing hidden inside `<nav>`
+- Utilities must not touch the DOM at import time
+- Never invent biography; never play sound
+- Keep components small; prefer Astro components for static content

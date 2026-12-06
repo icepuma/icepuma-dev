@@ -1,0 +1,24 @@
+---
+// A section drawn as a PC-98 window: title bar with a Japanese sub-label and
+// the three boxes, then the body.
+interface Props {
+	id: string;
+	title: string;
+	jp: string;
+	intro?: string;
+}
+
+const { id, title, jp, intro } = Astro.props;
+---
+
+<section class="win" id={id} aria-labelledby={`${id}-heading`} tabindex="-1">
+	<div class="win-bar">
+		<h2 class="dot" id={`${id}-heading`}>{title}</h2>
+		<span class="jp dot" lang="ja" aria-hidden="true">{jp}</span>
+		<span class="win-boxes" aria-hidden="true"><span></span><span></span><span></span></span>
+	</div>
+	<div class="win-body">
+		{intro && <p class="win-intro">{intro}</p>}
+		<slot />
+	</div>
+</section>

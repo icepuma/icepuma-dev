@@ -1,3 +1,4 @@
+# Crawlers welcome. Please do not wake the dog.
 User-agent: *
 Allow: /
 

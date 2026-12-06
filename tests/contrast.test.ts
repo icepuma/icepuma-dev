@@ -57,70 +57,38 @@ function contrast(foreground: string, background: string) {
 	return (lighter + 0.05) / (darker + 0.05);
 }
 
-const palettes = () =>
-	[
-		["light", block("light")],
-		["dark", block("dark")],
-		["light-more", { ...block("light"), ...block("light-more") }],
-		["dark-more", { ...block("dark"), ...block("dark-more") }],
-	] as const;
+const night = block("night");
 
-test("both themes define the same tokens and the no-JS copies match", () => {
-	expect(Object.keys(block("dark")).sort()).toEqual(
-		Object.keys(block("light")).sort(),
-	);
-	expect(Object.keys(block("dark-more")).sort()).toEqual(
-		Object.keys(block("light-more")).sort(),
-	);
-	expect(block("dark-system")).toEqual(block("dark"));
-	expect(block("dark-more-system")).toEqual(block("dark-more"));
+function failures(pairs: [string, string, number][]) {
+	return pairs.flatMap(([text, ground, minimum]) => {
+		const ratio = contrast(color(night, text), color(night, ground));
+		return ratio < minimum ? [`${text} on ${ground} ${ratio.toFixed(2)}`] : [];
+	});
+}
+
+const grounds = ["ground", "panel", "panel-raised"];
+
+test("every text colour meets AA on every ground", () => {
+	const texts = ["text", "muted", "faint", "link", "cyan", "amber", "green"];
+	expect(
+		failures(
+			texts.flatMap((text) =>
+				grounds.map((ground): [string, string, number] => [text, ground, 4.5]),
+			),
+		),
+	).toEqual([]);
 });
 
-test("every text token meets AA on every ground", () => {
-	const failures: string[] = [];
-	const measure = (
-		name: string,
-		palette: Tokens,
-		text: string,
-		ground: string,
-		minimum: number,
-	) => {
-		const ratio = contrast(color(palette, text), color(palette, ground));
-		if (ratio < minimum)
-			failures.push(`${name}: ${text} on ${ground} ${ratio.toFixed(2)}`);
-	};
-	for (const [name, palette] of palettes()) {
-		for (const text of ["foreground", "muted-foreground", "primary"])
-			for (const ground of ["background", "surface", "surface-hover"])
-				measure(name, palette, text, ground, 4.5);
-		measure(name, palette, "primary-foreground", "primary", 4.5);
-		// The Today tag and a lit action key print on signal orange.
-		measure(name, palette, "signal-foreground", "signal", 4.5);
-		// The scale is printed on the receiver's black glass, and the clock is
-		// read off the display.
-		for (const text of ["window-foreground", "window-muted"])
-			measure(name, palette, text, "window", 4.5);
-		measure(name, palette, "lcd-ink", "lcd", 4.5);
-		for (const ground of ["background", "surface"])
-			measure(name, palette, "ring", ground, 3);
-	}
-	expect(failures).toEqual([]);
-});
-
-test("the needle, the indicator, and the lamps stand out as marks", () => {
-	const failures: string[] = [];
-	for (const [name, palette] of palettes()) {
-		for (const [mark, ground] of [
-			["signal", "window"],
-			["signal", "surface"],
-			["signal", "surface-hover"],
-			["lamp", "surface"],
-			["lamp", "background"],
-		] as const) {
-			const ratio = contrast(color(palette, mark), color(palette, ground));
-			if (ratio < 3)
-				failures.push(`${name}: ${mark} on ${ground} ${ratio.toFixed(2)}`);
-		}
-	}
-	expect(failures).toEqual([]);
+test("focus rings and window rules stand out as marks", () => {
+	expect(
+		failures([
+			...grounds.map((ground): [string, string, number] => [
+				"focus",
+				ground,
+				3,
+			]),
+			["rule-bright", "panel", 3],
+			["red", "ground", 3],
+		]),
+	).toEqual([]);
 });

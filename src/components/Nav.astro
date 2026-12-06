@@ -1,9 +1,32 @@
 ---
-const sections = ["Projects", "About", "Stack", "Calendar", "Music", "Social"];
+// The function-key bar along the bottom, as on a PC-98 keyboard. The secrets
+// key appears once the first one is found; it sits outside the <nav> so
+// the nav never holds anything hidden.
+const keys = [
+	["quests", "Quests", "依頼"],
+	["projects", "Projects", "作品"],
+	["talks", "Talks", "講演"],
+	["about", "About", "人物"],
+	["stack", "Stack", "道具"],
+	["social", "Social", "連絡"],
+] as const;
 ---
 
-<nav class="section-nav" aria-label="Sections">
-	{sections.map((section) => (
-		<a class="nav-link control" href={`#${section.toLowerCase()}`}>{section}</a>
-	))}
-</nav>
+<div class="fkeys">
+	<div class="fkeys-inner column">
+		<nav class="fkeys-nav" aria-label="Sections">
+		{keys.map(([id, label, jp], index) => (
+			<a class="fkey dot" href={`/#${id}`}>
+				<span class="fkey-number" aria-hidden="true">f·{index + 1}</span>
+				<span class="fkey-label">{label}</span>
+				<span class="jp" lang="ja" aria-hidden="true">{jp}</span>
+			</a>
+		))}
+		</nav>
+		<a class="fkey fkey-secrets dot" href="/secrets" data-secrets-count hidden>
+			<span aria-hidden="true">★</span>
+			<span class="sr-only">Secrets found: </span>
+			<span data-secrets-value>0/7</span>
+		</a>
+	</div>
+</div>
