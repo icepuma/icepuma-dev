@@ -9,6 +9,15 @@
         "value": "var(--spring)",
         "createdAt": "2026-09-27T21:55:10.218Z",
         "reason": "design system: DESIGN.md Motion 'One spring' sanctions --spring (6% overshoot) for keys, knob, needle"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "tests/homepage-content.test.ts"
+        ],
+        "createdAt": "2026-12-06T00:44:09.750Z",
+        "reason": "agent: regex /<img\\b[^>]*>/ in a test, not markup"
       }
     ]
   }

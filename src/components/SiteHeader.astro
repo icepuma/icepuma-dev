@@ -1,0 +1,49 @@
+---
+import { css } from "styled-system/css";
+import { column, dot, jp } from "@/styles/shared";
+---
+
+<a
+	href="#main"
+	class={css({
+		position: "absolute",
+		left: "4",
+		top: "-16",
+		zIndex: "20",
+		bg: "amber",
+		color: "ground",
+		py: "3", px: "4",
+		textStyle: "dot",
+		_focus: { top: "4", color: "ground" },
+	})}>Skip to content</a
+>
+<header
+	class:list={[
+		column,
+		css({
+			display: "flex",
+			flexWrap: "wrap",
+			alignItems: "center",
+			justifyContent: "space-between",
+			rowGap: "2", columnGap: "6",
+			paddingBlock: "4",
+		}),
+	]}
+>
+	<a
+		class:list={[
+			dot,
+			css({
+				display: "inline-flex",
+				alignItems: "center",
+				gap: "3",
+				minHeight: "44px",
+				color: "text",
+				textDecoration: "none",
+				_hover: { color: "amber" },
+			}),
+		]}
+		href="/">icepuma.dev <span class={jp} lang="ja" aria-hidden="true">夜の通信</span></a
+	>
+	<slot />
+</header>

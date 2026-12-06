@@ -1,7 +1,9 @@
 ---
-// The function-key bar along the bottom, as on a PC-98 keyboard. The secrets
-// key appears once the first one is found; it sits outside the <nav> so
-// the nav never holds anything hidden.
+import { css } from "styled-system/css";
+import { column, dot } from "@/styles/shared";
+
+// The function-key bar along the bottom, as on a PC-98 keyboard. The key for
+// the section on screen lights up.
 const keys = [
 	["quests", "Quests", "依頼"],
 	["projects", "Projects", "作品"],
@@ -10,23 +12,66 @@ const keys = [
 	["stack", "Stack", "道具"],
 	["social", "Social", "連絡"],
 ] as const;
+
+const fkey = css({
+	flex: "1 0 auto",
+	display: "flex",
+	alignItems: "center",
+	justifyContent: "center",
+	gap: "2",
+	minWidth: "44px",
+	paddingInline: "3",
+	bg: "panelRaised",
+	color: "text",
+	textDecoration: "none",
+	scrollSnapAlign: "start",
+	boxShadow: "inset 0 0 0 2px {colors.rule}",
+	_hover: { boxShadow: "inset 0 0 0 2px {colors.amber}", color: "text" },
+	_focusVisible: { outlineOffset: "-5px" },
+	"&[aria-current]": {
+		bg: "ground",
+		color: "amber",
+		boxShadow: "inset 0 0 0 2px {colors.amber}",
+	},
+});
 ---
 
-<div class="fkeys">
-	<div class="fkeys-inner column">
-		<nav class="fkeys-nav" aria-label="Sections">
-		{keys.map(([id, label, jp], index) => (
-			<a class="fkey dot" href={`/#${id}`}>
-				<span class="fkey-number" aria-hidden="true">f·{index + 1}</span>
-				<span class="fkey-label">{label}</span>
-				<span class="jp" lang="ja" aria-hidden="true">{jp}</span>
-			</a>
-		))}
+<div
+	class={css({
+		position: "fixed",
+		insetInline: "0",
+		bottom: "0",
+		zIndex: "10",
+		bg: "panel",
+		borderTop: "2px solid {colors.ruleBright}",
+		paddingBottom: "env(safe-area-inset-bottom)",
+	})}
+>
+	<div
+		class:list={[
+			column,
+			css({
+				display: "flex",
+				alignItems: "stretch",
+				gap: "4px",
+				height: "var(--fkeys)",
+				paddingBlock: "6px",
+				overflowX: "auto",
+				scrollbarWidth: "none",
+				scrollSnapType: "x proximity",
+				// On a phone the keys scroll sideways; the fade says there is more.
+				maskImage: { base: "linear-gradient(to right, black 88%, transparent)", sm: "none" },
+			}),
+		]}
+	>
+		<nav class={css({ display: "contents" })} aria-label="Sections" data-fkeys>
+			{keys.map(([id, label, jp], index) => (
+				<a class:list={[fkey, dot]} href={`/#${id}`} data-fkey={id}>
+					<span class={css({ color: "amber", display: "none", sm: { display: "inline" } })} aria-hidden="true">f·{index + 1}</span>
+					<span>{label}</span>
+					<span class={css({ color: "faint", display: "none", xl: { display: "inline" } })} lang="ja" aria-hidden="true">{jp}</span>
+				</a>
+			))}
 		</nav>
-		<a class="fkey fkey-secrets dot" href="/secrets" data-secrets-count hidden>
-			<span aria-hidden="true">★</span>
-			<span class="sr-only">Secrets found: </span>
-			<span data-secrets-value>0/7</span>
-		</a>
 	</div>
 </div>

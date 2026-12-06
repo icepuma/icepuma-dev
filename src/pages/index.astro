@@ -1,9 +1,13 @@
 ---
 import { getCollection, render } from "astro:content";
+import { css, cx } from "styled-system/css";
+import { card, key } from "styled-system/recipes";
 import Nav from "@/components/Nav.astro";
 import Scene from "@/components/Scene.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
 import Window from "@/components/Window.astro";
 import MinimalLayout from "@/layouts/MinimalLayout.astro";
+import { bare, column, dot, jp, panel, srOnly } from "@/styles/shared";
 
 const destination = (href: string) => {
 	const url = new URL(href);
@@ -58,7 +62,8 @@ const socials = (await getCollection("socials")).sort(
 );
 const linkedin = socials.find(({ data }) => data.platform === "LinkedIn");
 if (!linkedin) throw new Error("socials.yaml has no LinkedIn entry");
-// The pitch, as on LinkedIn: each quest is a problem and what I do about it.
+// The first three are the LinkedIn pitch word for word; each quest is a
+// problem and what I do about it.
 const quests = [
 	{
 		problem: "AI wrote half your codebase and nobody trusts it.",
@@ -75,100 +80,180 @@ const quests = [
 		answer:
 			"I lock down systems, data and pipelines before that becomes an incident.",
 	},
+	{
+		problem: "Your legacy codebase is too big to rewrite and too risky to touch.",
+		answer:
+			"I pin down how it behaves today with tests, set up sandboxes and review, then let agents migrate it one slice at a time.",
+	},
+	{
+		problem: "Your team has AI tools but no process for them.",
+		answer:
+			"I run hands-on agentic SDLC workshops: agents plan, code and test; your people own scope, review and releases.",
+	},
 ];
 // Working since 2007; counted at build time so the number never goes stale.
 const years = new Date().getFullYear() - 2007;
 const topics = [
 	"AI code cleanup",
+	"AI-assisted legacy migration",
 	"Agentic SDLC",
 	"Agent security",
-	"High-reliability systems",
+	"Workshops",
 ];
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
 	day: "numeric",
 	month: "short",
 	year: "numeric",
 });
+
+const muted = css({ color: "muted" });
+const tag = css({ textStyle: "dot", color: "faint" });
 ---
 
 <MinimalLayout title="Stefan Ruzitschka">
-	<a href="#main" class="skip-link">Skip to content</a>
-	<header class="site-header column">
-		<a class="brand dot" href="/">icepuma.dev <span class="jp" lang="ja" aria-hidden="true">夜の通信</span></a>
-		<p class="header-clock dot">Berlin <time data-clock>--:--</time></p>
-	</header>
+	<SiteHeader>
+		<p class:list={[dot, css({ margin: "0", color: "muted" })]}>
+			Berlin <time class={css({ color: "amber" })} data-clock>--:--</time>
+		</p>
+	</SiteHeader>
 
-	<main id="main" tabindex="-1">
-		<div class="column">
+	<main id="main" tabindex="-1" class={css({ outline: "none" })}>
+		<div class={column}>
 			<Scene />
 
-			<div class="dialogue">
-				<h1 class="nameplate dot">Stefan Ruzitschka</h1>
-				<p class="lede">
-					Principal Software Engineer at <a href="https://dataciders.com/">Dataciders SE</a>,
-					Berlin. I help teams trust the code AI writes, put agents to real work, and
-					keep them on a short leash, on top of {years} years of building systems that
-					stay up.
+			<div
+				class:list={[
+					panel,
+					css({
+						position: "relative",
+						marginTop: "9",
+						pt: "9", px: "clamp(1.25rem, 3vw, 2.25rem)", pb: "6",
+					}),
+				]}
+			>
+				<h1
+					class:list={[
+						dot,
+						css({
+							position: "absolute",
+							top: "0",
+							left: "clamp(1rem, 3vw, 2rem)",
+							transform: "translateY(-50%)",
+							margin: "0",
+							py: "1", px: "4",
+							bg: "ground",
+							boxShadow: "window",
+							color: "amber",
+						}),
+					]}
+				>
+					Stefan Ruzitschka
+				</h1>
+				<p class={css({ margin: "0", maxWidth: "62ch", fontSize: { base: "1.125rem", md: "1.25rem" } })}>
+					Principal Software Engineer at <a class={css({ color: "inherit" })} href="https://dataciders.com/" target="_blank" rel="noopener">Dataciders SE</a>,
+					Berlin. I help engineering teams ship with AI agents without losing control
+					of their code, backed by {years} years of building systems that stay up.
 				</p>
-				<ul class="topics dot" aria-label="Topics">
-					{topics.map((topic) => <li>{topic}</li>)}
+				<ul class:list={[bare, dot, css({ display: "flex", flexWrap: "wrap", rowGap: "2", columnGap: "6", marginTop: "5", color: "cyan" })]} aria-label="Topics">
+					{topics.map((topic) => (
+						<li class={css({ _before: { content: '"◆ "', color: "amber" } })}>{topic}</li>
+					))}
 				</ul>
-				<p class="line" data-dialogue>
-					<span class="line-speaker dot" data-speaker hidden></span>
-					<span data-line>Late in Spandau. The rack hums, Hedi snores, and the last deploy is green.</span>
-					<span class="line-more" aria-hidden="true">▼</span>
-				</p>
-				<div class="scene-controls">
-					<button class="key dot" type="button" data-pause aria-pressed="false">
-						<span aria-hidden="true">❚❚</span> <span data-pause-label>Pause scene</span>
-					</button>
-					<span>The room is live. Some things in it answer when you click them.</span>
+				<div class={css({ display: "flex", flexWrap: "wrap", gap: "3", marginTop: "6" })}>
+					<a class={key({ tone: "primary" })} href="#quests">▶ How I can help</a>
+					<a class={key()} href={linkedin.data.url} target="_blank" rel="noopener">Message me on LinkedIn</a>
+				</div>
+				<div
+					class={css({
+						display: "flex",
+						flexWrap: "wrap",
+						alignItems: "center",
+						justifyContent: "space-between",
+						rowGap: "3", columnGap: "6",
+						marginTop: "6",
+						paddingTop: "5",
+						borderTop: "2px dashed {colors.rule}",
+					})}
+				>
+					<p class={css({ margin: "0", minHeight: "3.2em", maxWidth: "70ch", color: "muted", flex: "1 1 24rem" })} data-dialogue>
+						<span class:list={[dot, css({ color: "link", marginRight: "2" })]} data-speaker hidden></span>
+						<span data-line aria-hidden="true">Late in Spandau. The rack hums, Hedi snores, and the last deploy is green.</span>
+						<span class={srOnly} data-line-full>Late in Spandau. The rack hums, Hedi snores, and the last deploy is green.</span>
+						<span
+							class={css({ color: "amber", marginLeft: "1", animation: "blink 1s steps(1, end) infinite", _paused: { animationPlayState: "paused" } })}
+							aria-hidden="true">▼</span
+						>
+					</p>
+					<div class={css({ display: "flex", alignItems: "center", gap: "4", color: "faint" })}>
+						<span class={css({ display: { base: "none", sm: "inline" } })}>Try clicking things in the room.</span>
+						<button class={key()} type="button" data-pause aria-pressed="false">
+							<span aria-hidden="true" data-pause-icon>❚❚</span>
+							<span data-pause-label>Pause scene</span>
+						</button>
+					</div>
 				</div>
 			</div>
 
 			<Window id="quests" title="Quests" jp="依頼" intro="You might need me if:">
-				<ol class="quests" role="list">
+				<ol class:list={[bare, css({ display: "grid", gap: "4" })]}>
 					{quests.map(({ problem, answer }) => (
-						<li class="quest">
+						<li class={cx(card(), css({ display: "grid", rowGap: "2", columnGap: "8", md: { gridTemplateColumns: "minmax(0, 2fr) minmax(0, 3fr)", alignItems: "baseline" }, "& h3": { position: "relative", margin: "0", paddingLeft: "1.25rem", fontSize: "1.125rem", lineHeight: "1.4", _before: { content: '"!"', position: "absolute", left: "0", fontFamily: "dot", color: "amber" } } }))}>
 							<h3>{problem}</h3>
-							<p>{answer}</p>
+							<p class={cx(muted, css({ margin: "0" }))}>{answer}</p>
 						</li>
 					))}
 				</ol>
-				<p class="quest-cta">
-					<span class="dot">Sound familiar?</span>
-					<a class="key dot" href={linkedin.data.url}>▶ Let's talk</a>
+				<p class={css({ display: "flex", flexWrap: "wrap", alignItems: "center", rowGap: "3", columnGap: "5", mt: "6", mx: "0", mb: "0" })}>
+					<span class:list={[dot, css({ color: "cyan" })]}>Sound familiar? Let's talk.</span>
+					<a class={key({ tone: "primary" })} href={linkedin.data.url} target="_blank" rel="noopener">▶ Message me on LinkedIn</a>
 				</p>
 			</Window>
 
-			<Window id="projects" title="Projects" jp="作品" intro="Save slots: things I build and maintain.">
-				<ol class="slots" role="list">
+			<Window id="projects" title="Projects" jp="作品" intro="Things I build and maintain.">
+				<ol class:list={[bare, css({ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))", gap: "4" })]}>
 					{projects.map(({ data, Content }, index) => (
 						<li>
-							<a class="slot project-row" href={data.url}>
-								<span class="slot-number dot" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+							<a
+								class:list={[
+									"project-row",
+									card({ interactive: true }),
+									css({
+										display: "grid",
+										gridTemplateColumns: "auto 1fr",
+										rowGap: "1", columnGap: "4",
+										height: "100%",
+										"& p": { margin: "0", color: "muted", fontSize: "1rem", gridColumn: "2" },
+										"& h3": { margin: "0", textStyle: "dot", color: "link" },
+										"&:hover [data-slot-number]::before, &:focus-visible [data-slot-number]::before": { content: '"▶"', color: "amber", position: "absolute", marginLeft: "-1.1rem" },
+									}),
+								]}
+								href={data.url}
+								target="_blank"
+								rel="noopener"
+							>
+								<span class={cx(tag, css({ gridRow: "span 3" }))} data-slot-number aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
 								<h3>{data.name}</h3>
 								<Content />
-								<span class="slot-url">{destination(data.url)}</span>
+								<span class={css({ gridColumn: "2", fontSize: "0.9375rem", color: "faint", overflowWrap: "anywhere" })}>{destination(data.url)}</span>
 							</a>
 						</li>
 					))}
 				</ol>
 			</Window>
 
-			<Window id="talks" title="Talks" jp="講演" intro="Chapters told on stage.">
-				<ul class="talk-list" role="list">
+			<Window id="talks" title="Talks" jp="講演" intro="Talks I've given.">
+				<ul class:list={[bare, css({ display: "grid", gap: "4" })]}>
 					{talks.map(({ data }) => (
 						<li>
-							<a class="chapter" href={data.url}>
-								<p class="chapter-meta dot">
+							<a class={cx(card({ interactive: true }), css({ display: "grid", rowGap: "4", columnGap: "8", padding: "6", md: { gridTemplateColumns: "minmax(0, 12rem) 1fr" } }))} href={data.url} target="_blank" rel="noopener">
+								<p class={css({ margin: "0", textStyle: "dot", color: "cyan" })}>
 									<time datetime={data.date.toISOString().slice(0, 10)}>{dateFormat.format(data.date)}</time><br />
 									{data.event}<br />{data.place}
 								</p>
 								<div>
-									<h3>{data.title}</h3>
-									<p>{data.abstract}</p>
-									<span class="chapter-link">Speaker page →</span>
+									<h3 class={css({ mt: "0", mx: "0", mb: "2", fontSize: "1.5rem", lineHeight: "1.3" })}>{data.title}</h3>
+									<p class={cx(muted, css({ margin: "0" }))}>{data.abstract}</p>
+									<span class={css({ display: "inline-block", marginTop: "3", color: "link" })}>Speaker page →</span>
 								</div>
 							</a>
 						</li>
@@ -177,15 +262,14 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 			</Window>
 
 			<Window id="about" title="About" jp="人物">
-				<div class="about">
-					<p class="about-copy">
-						Principal Software Engineer with {years} years of shipping end to end. I care
-						about systems that fail gracefully, platforms that get out of the way, and
-						migrations that happen one safe step at a time. These days I spend a lot of
-						that time working out where AI agents help and where they need a short leash.
+				<div class={css({ display: "grid", gap: "8", alignItems: "start", md: { gridTemplateColumns: "minmax(0, 1fr) minmax(0, 18rem)" } })}>
+					<p class={css({ margin: "0", fontSize: "1.375rem", lineHeight: "1.5", maxWidth: "46ch" })}>
+						I've shipped software since 2007: high-reliability systems, internal
+						platforms, and monolith-to-microservices migrations done one safe step at a
+						time. Now I bring that discipline to AI-assisted engineering.
 					</p>
-					<dl class="party">
-						<dt>Class</dt><dd>Principal Engineer</dd>
+					<dl class={cx(card(), css({ margin: "0", display: "grid", gridTemplateColumns: "auto 1fr", rowGap: "1", columnGap: "4", fontSize: "1rem", "& dt": { textStyle: "dot", color: "faint" }, "& dd": { margin: "0" } }))}>
+						<dt>Class</dt><dd>Principal Software Engineer</dd>
 						<dt>Guild</dt><dd>Dataciders SE</dd>
 						<dt>Base</dt><dd>Berlin-Spandau</dd>
 						<dt>Party</dt><dd>Hedi, black Labrador, Chief Morale Officer</dd>
@@ -193,15 +277,15 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 				</div>
 			</Window>
 
-			<Window id="stack" title="Stack" jp="道具" intro="The inventory.">
-				<dl class="stack-list">
+			<Window id="stack" title="Stack" jp="道具" intro="What I work with.">
+				<dl class={css({ margin: "0", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))", rowGap: "5", columnGap: "8", "& dt": { textStyle: "dot", color: "cyan" }, "& dd": { mt: "1", mx: "0", mb: "0" } })}>
 					{stackEntries.map((entry) => (
 						<div>
 							<dt>{entry.data.category}</dt>
 							<dd>
-								<ul class="stack-tools" role="list">
+								<ul class:list={[bare, css({ display: "flex", flexWrap: "wrap", rowGap: "1", columnGap: "4" })]}>
 									{entry.data.items.map((item) => (
-										<li><a class="stack-link" href={stackLink(item)}>{item}</a></li>
+										<li><a class:list={["stack-link", css({ color: "text", textDecoration: "none", _hover: { color: "link", textDecoration: "underline" } })]} href={stackLink(item)} target="_blank" rel="noopener">{item}</a></li>
 									))}
 								</ul>
 							</dd>
@@ -211,11 +295,11 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 			</Window>
 
 			<Window id="social" title="Social" jp="連絡" intro="Where to find me.">
-				<ul class="socials" role="list">
+				<ul class:list={[bare, css({ display: "flex", flexWrap: "wrap", gap: "3" })]}>
 					{socials.map(({ data }) => (
 						<li>
-							<a class="key social-row" href={data.url}>
-								{data.platform} <span>{data.handle}</span>
+							<a class:list={["social-row", key(), css({ fontFamily: "read", fontSize: "1rem", minHeight: "52px" })]} href={data.url} target="_blank" rel="noopener">
+								{data.platform} <span class={css({ color: "faint" })}>{data.handle}</span>
 							</a>
 						</li>
 					))}
@@ -224,18 +308,20 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 		</div>
 	</main>
 
-	<footer class="site-footer column" data-end>
-		<p>icepuma.dev · {new Date().getFullYear()} · drawn pixel by pixel</p>
-		<p class="dot"><span class="jp" lang="ja">おやすみ</span> Good night.</p>
+	<footer class:list={[column, css({ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "4", marginTop: "16", paddingBlock: "8 12", color: "faint" })]} data-end>
+		<p class={css({ margin: "0" })}>© {new Date().getFullYear()} Stefan Ruzitschka</p>
+		<p class:list={[dot, css({ margin: "0" })]}><span class={jp} lang="ja">おやすみ</span> Good night.</p>
 	</footer>
 	<Nav />
 </MinimalLayout>
 
 <script>
+	import { initNav } from "@/utils/nav";
 	import { initScene } from "@/utils/scene";
 	import { initStage } from "@/utils/stage";
 	initStage();
 	initScene();
+	initNav();
 	// iOS only applies :active press styles once a touch listener exists.
 	document.addEventListener("touchstart", () => {}, { passive: true });
 </script>

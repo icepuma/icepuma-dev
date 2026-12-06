@@ -1,6 +1,6 @@
 # icepuma.dev
 
-Personal website. Astro, Tailwind CSS v4, Cloudflare Workers.
+Personal website. Astro, Panda CSS, Cloudflare Workers.
 
 ```bash
 bun install

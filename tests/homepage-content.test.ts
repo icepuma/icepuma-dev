@@ -85,9 +85,14 @@ test("the homepage keeps all its content in the HTML, without JavaScript", () =>
 		"AI wrote half your codebase and nobody trusts it.",
 		"You want an agentic SDLC, not just a Copilot license.",
 		"Your AI agents have more access than your interns.",
+		"Your legacy codebase is too big to rewrite and too risky to touch.",
 	])
 		expect(page).toContain(`<h3>${htmlText(quest)}</h3>`);
 	expect(page).not.toMatch(/music-|calendar-row|youtube\.com/);
+
+	// External links open in a new tab.
+	for (const a of page.match(/<a\b[^>]*href="https?:[^>]*>/g) ?? [])
+		expect(a).toMatch(/target="_blank"[^>]*rel="noopener"|rel="noopener"[^>]*target="_blank"/);
 });
 
 test("the function keys reach every section and hide nothing in the nav", () => {
@@ -125,12 +130,6 @@ test("the scene is drawing, described once in words, and every hotspot is a butt
 	expect(page).toMatch(/<time\b[^>]*\bdata-clock\b[^>]*>--:--<\/time>/);
 });
 
-test("the secrets page lists every secret with a public way in", () => {
-	const page = built("secrets/index.html");
-	const triggers = Array.from(
-		page.matchAll(/<a href="([^"]+)">Show me<\/a>/g),
-		(match) => match[1],
-	);
-	expect(triggers).toHaveLength(7);
+test("the 404 page is the bad end", () => {
 	expect(built("404.html")).toContain("BAD END");
 });

@@ -20,9 +20,9 @@
 
 ## Colors
 
-The tokens are in `src/styles/tokens.css`, in one tagged block that the contrast test measures.
+The palette is in `src/styles/palette.ts`. `panda.config.ts` turns it into colour tokens, and the contrast test measures it.
 
-- Grounds: `ground`, `panel`, `panel-raised`.
+- Grounds: `ground`, `panel`, `panelRaised`.
 - Text: `text`, `muted`, `faint`.
 - Signals:
   - `link` (pink): names and links.
@@ -40,12 +40,14 @@ The tokens are in `src/styles/tokens.css`, in one tagged block that the contrast
 
 ## Components
 
-- **Dialogue box**: the h1 nameplate, the lede, the topic list, and a typed line (`[data-dialogue]`) with the full text in `aria-label`. It also holds the pause key.
+- **Dialogue box**: the h1 nameplate, the lede, the topic list, two calls to action (How I can help, Message me on LinkedIn), and a typed line (`[data-dialogue]`) whose full text sits in a screen-reader copy. It also holds the pause key.
 - **Window** (`Window.astro`): a title bar with h2, the Japanese label and three boxes, then the body.
 - **Save slots**: projects as numbered slots; on hover a ▶ appears.
 - **Chapter**: a talk, with its date and event on the left.
 - **Party** (`dl`): class, guild, base, party member.
-- **Function keys** (`Nav.astro`): f·1 to f·5, plus a ★ counter outside the `<nav>` that appears after the first find.
+- **Function keys** (`Nav.astro`): f·1 to f·6. The key for the section on screen lights amber. Phones show the words only and scroll sideways with a fade; numbers appear from 640px and Japanese labels from 1280px.
+- **Keys** (`key` recipe): a raised plate with a two-pixel rule; the `primary` tone is solid amber, at most one or two per screen.
+- **Cards** (`card` recipe): framed boxes inside windows; `interactive` lights amber on hover and focus.
 
 ## Secrets
 
@@ -59,7 +61,7 @@ The tokens are in `src/styles/tokens.css`, in one tagged block that the contrast
 - `hedi()` in the console.
 - The 404 page.
 
-Finds are stored in localStorage and announced politely. /secrets gives hints, spoilers and a plain link for each one, so none needs a mouse, a keyboard trick or luck.
+Finds are stored in localStorage and announced politely. There is no list of them on the site; `?egg=<id>` replays one.
 
 ## Motion
 
@@ -69,8 +71,8 @@ Stepped, never eased: LEDs, the beacon, the snore, the typing, the ▼ prompt. T
 
 - Do place overlays in art pixels on the stage.
 - Do keep content readable without JavaScript.
-- Do add a public trigger for any new secret.
-- Don't use raw hex outside `tokens.css`.
+- Do add an `?egg=` replay for any new secret.
+- Don't use raw hex outside `palette.ts`.
 - Don't set DotGothic16 at in-between sizes.
 - Don't invent biography or readings.
 - Don't add sound.

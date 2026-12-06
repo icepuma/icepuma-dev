@@ -32,18 +32,6 @@ const LINES = {
 const reduced = () =>
 	window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Shows how many secrets this visitor has found, once there is at least one.
-export function updateSecretsCount() {
-	const found = readFound(safeStorage()).length;
-	for (const counter of document.querySelectorAll<HTMLElement>(
-		"[data-secrets-count]",
-	)) {
-		counter.hidden = found === 0;
-		const value = counter.querySelector("[data-secrets-value]");
-		if (value) value.textContent = `${found}/${SECRETS.length}`;
-	}
-}
-
 // Polite, so a find never interrupts what a screen reader is saying.
 export function announce(text: string) {
 	const region = document.querySelector<HTMLElement>("[data-announce]");
@@ -58,7 +46,6 @@ export function found(id: SecretId) {
 	if (!markFound(safeStorage(), id)) return;
 	const secret = SECRETS.find((item) => item.id === id);
 	const count = readFound(safeStorage()).length;
-	updateSecretsCount();
 	announce(`Secret found: ${secret?.name}. ${count} of ${SECRETS.length}.`);
 }
 
@@ -95,12 +82,14 @@ export function initScene(now: () => Date = () => new Date()) {
 		window.clearInterval(typing);
 		const who = dialogue.querySelector<HTMLElement>("[data-speaker]");
 		const line = dialogue.querySelector<HTMLElement>("[data-line]");
+		const full = dialogue.querySelector<HTMLElement>("[data-line-full]");
 		if (who) {
 			who.textContent = speaker;
 			who.hidden = !speaker;
 		}
 		if (!line) return;
-		line.setAttribute("aria-label", text);
+		// Screen readers get the whole line at once; the typing is visual only.
+		if (full) full.textContent = text;
 		if (reduced() || root.hasAttribute("data-paused")) {
 			line.textContent = text;
 			return;
@@ -157,6 +146,8 @@ export function initScene(now: () => Date = () => new Date()) {
 		pause.setAttribute("aria-pressed", String(paused));
 		const label = pause.querySelector("[data-pause-label]");
 		if (label) label.textContent = paused ? "Play scene" : "Pause scene";
+		const icon = pause.querySelector("[data-pause-icon]");
+		if (icon) icon.textContent = paused ? "▶" : "❚❚";
 		sync();
 	});
 	new IntersectionObserver(([entry]) => {
@@ -173,14 +164,14 @@ export function initScene(now: () => Date = () => new Date()) {
 		if (incident) return;
 		const program = nextProgram(monitor?.program() ?? "code");
 		show(program);
-		say(`The monitor now shows ${PROGRAM_LABELS[program]}.`);
+		say(`Channel: ${PROGRAM_LABELS[program]}.`);
 		found("monitor");
 	};
 
 	const setHedi = (pose: "sleep" | "awake" | "sit") => {
 		stage.dataset.hedi = pose;
 	};
-	const wakeHedi = (line = "*wags* Fetch, always succeeds.") => {
+	const wakeHedi = (line = "*wags* My fetch() never rejects.") => {
 		window.clearTimeout(hediTimer);
 		setHedi("awake");
 		say(line, "Hedi");
@@ -272,7 +263,7 @@ export function initScene(now: () => Date = () => new Date()) {
 
 	// A word for whoever opens the console.
 	const consoleHedi = () => {
-		wakeHedi("Someone called from the console. Hedi heard it.");
+		wakeHedi("Hedi heard you in the console.");
 		found("console");
 		return "*wags*";
 	};
@@ -283,7 +274,7 @@ export function initScene(now: () => Date = () => new Date()) {
 		"color:#66ccdd;font-family:monospace",
 	);
 
-	// Every secret has a public way in, linked from /secrets.
+	// ?egg=<id> replays a secret, for links and testing.
 	const egg = params.get("egg");
 	if (isSecret(egg)) {
 		const actions: Partial<Record<SecretId, () => void>> = {
@@ -295,5 +286,4 @@ export function initScene(now: () => Date = () => new Date()) {
 		};
 		window.setTimeout(() => actions[egg]?.(), 600);
 	}
-	updateSecretsCount();
 }

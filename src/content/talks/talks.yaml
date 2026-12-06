@@ -5,7 +5,6 @@
   date: 2026-10-27
   url: https://2026.cloudnativedays.no/speaker/stefan-ruzitschka
   abstract: >-
-    Incidents don't happen every day, so where do you practise? A look behind
-    intar, the open-source DevOps training platform I'm building: every
-    scenario gets its own throwaway cloud-hypervisor VM, so breaking things is
-    finally safe.
+    Incidents are rare, so where do you practise? Behind the scenes of intar,
+    my open-source DevOps training platform, where every scenario gets its own
+    throwaway cloud-hypervisor VM.

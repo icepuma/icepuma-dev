@@ -1,20 +1,43 @@
 ---
+import { css } from "styled-system/css";
+import { key } from "styled-system/recipes";
 import Nav from "@/components/Nav.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
 import MinimalLayout from "@/layouts/MinimalLayout.astro";
+import { column, dot, panel } from "@/styles/shared";
 ---
 
 <MinimalLayout title="Nothing here" description="This page does not exist. Hedi looked." noindex>
-	<header class="site-header column">
-		<a class="brand dot" href="/">icepuma.dev <span class="jp" lang="ja" aria-hidden="true">夜の通信</span></a>
-	</header>
-	<main id="main" class="column">
-		<img class="lost-art" src="/scene/hedi-sleep.png" alt="Hedi, asleep" width="80" height="64" />
-		<div class="dialogue">
-			<h1 class="nameplate dot">BAD END</h1>
-			<p class="lede">You wandered off the map. There is nothing here but a sleeping dog, and she is not getting up for a 404.</p>
-			<div class="scene-controls">
-				<a class="key dot" href="/">▶ Continue from last save</a>
-			</div>
+	<SiteHeader />
+	<main id="main" class={column}>
+		<img
+			class={css({ display: "block", width: "240px", height: "auto", imageRendering: "pixelated", mt: "8", mx: "auto", mb: "10" })}
+			src="/scene/hedi-sleep.png"
+			alt="Hedi, asleep"
+			width="80"
+			height="64"
+		/>
+		<div class:list={[panel, css({ position: "relative", pt: "9", px: "clamp(1.25rem, 3vw, 2.25rem)", pb: "6" })]}>
+			<h1
+				class:list={[
+					dot,
+					css({
+						position: "absolute",
+						top: "0",
+						left: "clamp(1rem, 3vw, 2rem)",
+						transform: "translateY(-50%)",
+						margin: "0",
+						py: "1", px: "4",
+						bg: "ground",
+						boxShadow: "window",
+						color: "amber",
+					}),
+				]}
+			>
+				BAD END
+			</h1>
+			<p class={css({ margin: "0", maxWidth: "50ch" })}>You wandered off the map. Only a sleeping dog here, and she won't get up for a 404.</p>
+			<p class={css({ mt: "6", mx: "0", mb: "0" })}><a class={key({ tone: "primary" })} href="/">▶ Continue from last save</a></p>
 		</div>
 	</main>
 	<Nav />

@@ -1,7 +1,8 @@
 ---
 import { Font } from "astro:assets";
+import { srOnly } from "@/styles/shared";
 
-import "@/styles/global.css";
+import "@/styles/panda.css";
 
 export interface Props {
 	title: string;
@@ -10,7 +11,7 @@ export interface Props {
 }
 
 const fallback =
-	"Principal Software Engineer at Dataciders SE, Berlin. I clean up AI-written code, build agentic SDLCs with real guardrails, and lock down what AI agents can reach.";
+	"Principal Software Engineer in Berlin. I help teams ship with AI agents: AI code cleanup, legacy migration, agentic SDLC setup and workshops.";
 const { title, description = fallback, noindex = false } = Astro.props;
 const siteName = "icepuma.dev";
 const pageTitle = title === siteName ? siteName : `${title} - ${siteName}`;
@@ -59,6 +60,6 @@ const image = new URL("/og.png", Astro.site ?? Astro.url).href;
 	</head>
 	<body>
 		<slot />
-		<p class="sr-only" aria-live="polite" data-announce></p>
+		<p class={srOnly} aria-live="polite" data-announce></p>
 	</body>
 </html>

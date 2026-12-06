@@ -4,7 +4,6 @@ import {
 	markFound,
 	morse,
 	readFound,
-	SECRETS,
 	sequence,
 } from "../src/utils/secrets";
 
@@ -46,12 +45,4 @@ test("Morse timings spell HEDI with the standard gaps", () => {
 	expect(timings).toHaveLength(19);
 	expect(timings.slice(0, 8)).toEqual([100, 100, 100, 100, 100, 100, 100, 300]);
 	expect(timings.filter((t) => t === 300)).toHaveLength(4);
-});
-
-test("every secret has a hint and a public trigger", () => {
-	expect(SECRETS).toHaveLength(7);
-	for (const secret of SECRETS) {
-		expect(secret.hint.length).toBeGreaterThan(0);
-		expect(secret.trigger.startsWith("/")).toBe(true);
-	}
 });

@@ -1,6 +1,5 @@
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
-import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 
 export default defineConfig({
@@ -40,7 +39,6 @@ export default defineConfig({
 			filter: (page) => !page.includes("/drafts/"),
 		}),
 	],
-	vite: { plugins: [tailwindcss()] },
 	prefetch: {
 		prefetchAll: true,
 		defaultStrategy: "viewport",

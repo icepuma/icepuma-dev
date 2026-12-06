@@ -1,4 +1,7 @@
 ---
+import { css } from "styled-system/css";
+import { dot, jp, panel } from "@/styles/shared";
+
 // A section drawn as a PC-98 window: title bar with a Japanese sub-label and
 // the three boxes, then the body.
 interface Props {
@@ -8,17 +11,35 @@ interface Props {
 	intro?: string;
 }
 
-const { id, title, jp, intro } = Astro.props;
+const { id, title, jp: label, intro } = Astro.props;
 ---
 
-<section class="win" id={id} aria-labelledby={`${id}-heading`} tabindex="-1">
-	<div class="win-bar">
-		<h2 class="dot" id={`${id}-heading`}>{title}</h2>
-		<span class="jp dot" lang="ja" aria-hidden="true">{jp}</span>
-		<span class="win-boxes" aria-hidden="true"><span></span><span></span><span></span></span>
+<section
+	class:list={[panel, css({ marginTop: "16", outline: "none" })]}
+	id={id}
+	aria-labelledby={`${id}-heading`}
+	tabindex="-1"
+>
+	<div
+		class={css({
+			display: "flex",
+			alignItems: "center",
+			gap: "4",
+			py: "2", px: "4",
+			bg: "panelRaised",
+			borderBottom: "2px solid {colors.rule}",
+		})}
+	>
+		<h2 class:list={[dot, css({ margin: "0" })]} id={`${id}-heading`}>{title}</h2>
+		<span class:list={[dot, jp]} lang="ja" aria-hidden="true">{label}</span>
+		<span class={css({ marginLeft: "auto", display: "flex", gap: "6px" })} aria-hidden="true">
+			{[0, 1, 2].map(() => (
+				<span class={css({ width: "12px", height: "12px", boxShadow: "inset 0 0 0 2px {colors.ruleBright}" })}></span>
+			))}
+		</span>
 	</div>
-	<div class="win-body">
-		{intro && <p class="win-intro">{intro}</p>}
+	<div class={css({ padding: "clamp(1.25rem, 3vw, 2rem)" })}>
+		{intro && <p class={css({ mt: "0", mx: "0", mb: "6", color: "muted", maxWidth: "60ch" })}>{intro}</p>}
 		<slot />
 	</div>
 </section>

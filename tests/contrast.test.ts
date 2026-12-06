@@ -1,43 +1,5 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-
-type Tokens = Record<string, string>;
-
-const tokensSource = readFileSync(
-	fileURLToPath(new URL("../src/styles/tokens.css", import.meta.url)),
-	"utf8",
-);
-
-function tokenBlocks(source: string) {
-	const blocks = new Map<string, Tokens>();
-	for (const [, name = "", body = ""] of source.matchAll(
-		/\/\* tokens:([a-z-]+) \*\/\s*[^{]+\{([^}]*)\}/g,
-	)) {
-		const tokens: Tokens = {};
-		for (const [, key = "", value = ""] of body.matchAll(
-			/--([a-z-]+):\s*([^;]+);/g,
-		))
-			tokens[key] = value.trim();
-		blocks.set(name, tokens);
-	}
-	return blocks;
-}
-
-const blocks = tokenBlocks(tokensSource);
-
-function block(name: string) {
-	const tokens = blocks.get(name);
-	if (!tokens) throw new Error(`Missing the tokens:${name} block.`);
-	return tokens;
-}
-
-function color(palette: Tokens, token: string) {
-	const value = palette[token];
-	if (!value || !/^#[\da-f]{6}$/i.test(value))
-		throw new Error(`--${token} must be a six-digit hex colour, got ${value}.`);
-	return value;
-}
+import { type PaletteToken, palette } from "../src/styles/palette";
 
 function luminance(hex: string) {
 	const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((offset) => {
@@ -57,37 +19,48 @@ function contrast(foreground: string, background: string) {
 	return (lighter + 0.05) / (darker + 0.05);
 }
 
-const night = block("night");
+type Pair = [PaletteToken, PaletteToken, number];
 
-function failures(pairs: [string, string, number][]) {
+function failures(pairs: Pair[]) {
 	return pairs.flatMap(([text, ground, minimum]) => {
-		const ratio = contrast(color(night, text), color(night, ground));
+		const ratio = contrast(palette[text], palette[ground]);
 		return ratio < minimum ? [`${text} on ${ground} ${ratio.toFixed(2)}`] : [];
 	});
 }
 
-const grounds = ["ground", "panel", "panel-raised"];
+const grounds: PaletteToken[] = ["ground", "panel", "panelRaised"];
+
+test("every colour is a six-digit hex value", () => {
+	for (const value of Object.values(palette))
+		expect(value).toMatch(/^#[\da-f]{6}$/i);
+});
 
 test("every text colour meets AA on every ground", () => {
-	const texts = ["text", "muted", "faint", "link", "cyan", "amber", "green"];
+	const texts: PaletteToken[] = [
+		"text",
+		"muted",
+		"faint",
+		"link",
+		"cyan",
+		"amber",
+		"green",
+	];
 	expect(
 		failures(
 			texts.flatMap((text) =>
-				grounds.map((ground): [string, string, number] => [text, ground, 4.5]),
+				grounds.map((ground): Pair => [text, ground, 4.5]),
 			),
 		),
 	).toEqual([]);
+	// The primary key and the skip link print dark text on amber.
+	expect(failures([["ground", "amber", 4.5]])).toEqual([]);
 });
 
 test("focus rings and window rules stand out as marks", () => {
 	expect(
 		failures([
-			...grounds.map((ground): [string, string, number] => [
-				"focus",
-				ground,
-				3,
-			]),
-			["rule-bright", "panel", 3],
+			...grounds.map((ground): Pair => ["focus", ground, 3]),
+			["ruleBright", "panel", 3],
 			["red", "ground", 3],
 		]),
 	).toEqual([]);

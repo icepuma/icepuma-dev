@@ -5,51 +5,30 @@ export const SECRETS = [
 	{
 		id: "monitor",
 		name: "Change the channel",
-		hint: "The screen on the desk is not a picture.",
-		how: "Select the monitor. It switches between an editor, an uptime graph, intar booting nine VMs, and a paw print.",
-		trigger: "/?egg=monitor",
 	},
 	{
 		id: "hedi",
 		name: "Good girl",
-		hint: "Someone is asleep on the rug.",
-		how: "Select Hedi, or read all the way to the end of the page. She wakes up either way.",
-		trigger: "/?egg=hedi",
 	},
 	{
 		id: "signal",
 		name: "Signal on the Havel",
-		hint: "The red light on the river is not blinking at random.",
-		how: "Select the navigation light in the window. It flashes H-E-D-I in Morse code.",
-		trigger: "/?egg=signal",
 	},
 	{
 		id: "incident",
 		name: "Blameless",
-		hint: "↑ ↑ ↓ ↓ ← → ← →",
-		how: "Press the arrow keys in that order anywhere on the page. The rack fails, recovers, and gets a postmortem.",
-		trigger: "/?egg=incident",
 	},
 	{
 		id: "night",
 		name: "Three in the morning",
-		hint: "Come back when Berlin should be asleep.",
-		how: "Visit between 03:00 and 03:59 Berlin time. Only the monitor is still on.",
-		trigger: "/?hour=3",
 	},
 	{
 		id: "console",
 		name: "Developer tools",
-		hint: "Some things are only said in the console.",
-		how: "Open your browser's developer console and call hedi().",
-		trigger: "/?egg=console",
 	},
 	{
 		id: "lost",
 		name: "Bad end",
-		hint: "Not every page exists.",
-		how: "Open any address on this site that does not exist.",
-		trigger: "/nothing-here",
 	},
 ] as const;
 
